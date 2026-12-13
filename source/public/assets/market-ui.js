@@ -56,18 +56,11 @@ const region = regionLabels[document.body.dataset.market ?? "global"];
 const booking = one(".hosted-booking");
 if (booking) {
   const url = new URL(booking.href);
-  for (const key of ["plan", "scenario", "industry", "language", "intent"]) {
+  for (const key of ["plan", "scenario", "industry", "language"]) {
     if (params.has(key)) url.searchParams.set(key, params.get(key));
   }
   if (region) url.searchParams.set("market", region);
   booking.href = url.href;
-  const quoteEmail = one("[data-quote-email]");
-  quoteEmail.href = "mailto:help@faloup.com?subject=" + encodeURIComponent((region ? region + " " : "") + "pricing enquiry");
-  if (params.get("intent") === "quote") {
-    document.body.classList.add("booking-quote");
-    one("[data-booking-title]").textContent = "Request " + (region ? "a " + region + " quote" : "a quote");
-    one("[data-booking-description]").textContent = "Share your call volumes, operating countries and phone number requirements with the Faloup team. You can email us or discuss them in a demo.";
-  }
 }
 
 const cookieTrigger = one(".cookie-settings-link");
@@ -119,7 +112,7 @@ all(".trial-sample").forEach((sample) => {
     mark.onclick = () => {
       const time = mark.getAttribute("aria-label")?.match(/(\d+):(\d+)$/);
       if (!time) return;
-      const seconds = Number(time[1]) * 60 + Number(time[2]);
+      const seconds = mark.dataset.seek ? Number(mark.dataset.seek) : Number(time[1]) * 60 + Number(time[2]);
       if (Number.isFinite(audio.duration)) audio.currentTime = seconds;
       else pendingSeek = seconds;
       marks.forEach((button) => button.setAttribute("aria-pressed", String(button === mark)));
@@ -284,4 +277,20 @@ if (priceCalculator) {
     };
   }));
   priceCalculator.addEventListener("input", updateEstimate);
+}
+
+const regionalCalculator = one(".market-calculator");
+if (regionalCalculator) {
+  const input = one("input", regionalCalculator);
+  const format = new Intl.NumberFormat(regionalCalculator.dataset.locale, {
+    style: "currency", currency: regionalCalculator.dataset.currency
+  });
+  input.addEventListener("input", () => {
+    const valid = input.value !== "" && input.validity.valid;
+    for (const plan of ["payg", "starter"]) {
+      const rate = Number(regionalCalculator.dataset[plan + "Rate"]);
+      const output = one('[data-estimate="' + plan + '"]', regionalCalculator);
+      output.textContent = valid ? format.format(Math.ceil(input.valueAsNumber / 30) * rate) : "Enter 1–600 seconds";
+    }
+  });
 }

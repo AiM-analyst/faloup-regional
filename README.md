@@ -1,6 +1,6 @@
 # Faloup regional frontend
 
-A static rebuild of Faloup’s public site using its existing brand and presentation assets. The UK and EU versions use regional English copy and quote requests in GBP and EUR. India retains its published INR pricing and calculator. Global serves as the fallback market.
+A static rebuild of Faloup’s public site using its existing brand and presentation assets. The UK and EU versions use regional English copy and fixed interim equivalents in GBP and EUR. Update the source rates or exchange-rate snapshot in `pricing.py` when local prices are set. India retains its published INR pricing and calculator. Global serves as the fallback market.
 
 ## Develop
 
@@ -29,3 +29,14 @@ The geography mapping is in `market.mjs`, rates displayed for India come from th
 ## Search and content
 
 The build applies the [claude-seo international SEO guidance](https://github.com/AgriciDaniel/claude-seo/tree/main/skills/seo-hreflang) for reciprocal hreflang, exact canonical URLs and a fallback version. The [claude-blog on-page checklist](https://github.com/AgriciDaniel/claude-blog/tree/main/skills/blog-seo-check) informed the guides’ answer-first summaries, descriptive links, sources and Article metadata. `check.py` checks the generated documents, their route relationships, the sitemap and internal links and assets.
+
+## Regional demo recordings
+
+The UK example uses Sophie and Oliver. The EU example uses Amélie and Luca. Generate the corresponding audio and seek points with ElevenLabs Text to Dialogue using two licensed voice IDs for the market.
+
+```sh
+python3 generate_demo_audio.py uk --agent AGENT_VOICE_ID --caller CALLER_VOICE_ID
+python3 generate_demo_audio.py eu --agent AGENT_VOICE_ID --caller CALLER_VOICE_ID
+```
+
+Set `ELEVENLABS_API_KEY` in the environment or the ignored local `.env` file. Rebuild and package after generation. The browser serves the generated recordings as static assets. A regional page displays its transcript if its matching recording is unavailable.

@@ -9,6 +9,9 @@ from xml.sax.saxutils import escape as xml_escape
 
 from bs4 import BeautifulSoup
 
+from demo_audio import localise_sample
+from pricing import MARKET_CURRENCY, SOURCE_DATE, SOURCE_URL, amount, rate_per_pulse
+
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "source"
 DIST = ROOT / "dist"
@@ -39,37 +42,51 @@ def render_block(title, lead, content="", heading="h1"):
             f'<p class="market-intro">{escape(lead)}</p>{content}</div></section>')
 
 
-def quote_label(region):
-    return {"uk": "Request a UK quote", "eu": "Request an EU quote"}.get(region, "Request a quote")
-
-
 def pricing(region):
     market = MARKETS[region]
-    label = quote_label(region)
-    if region == "uk":
-        lead = "Request a quote in GBP for your UK business. Share your expected call volume, UK phone number requirements and any transfers to your team."
-    elif region == "eu":
-        lead = "Request a quote in EUR. Share the EU countries you serve, the languages your callers use and where your phone numbers are based."
-    else:
-        lead = "Choose your market for local pricing. Faloup publishes INR rates for India and prepares quotes in GBP for the UK and EUR for the EU."
-    content = anchor(label, "/book-demo/?intent=quote")
-    if region == "global":
-        content = ('<div class="market-choices">' + "".join(
-            f'<section><h2>{escape(m["label"])}</h2>{anchor("See " + m["label"] + " pricing", path_for("/pricing", key))}</section>'
-            for key, m in MARKETS.items() if key != "global") + "</div>")
-    else:
-        content += (
-            '<div class="market-choices">'
-            '<section><h2>Call handling</h2><p>Share how many inbound and outbound calls you expect and how long they usually last.</p></section>'
-            f'<section><h2>Numbers and transfers</h2><p>{"Tell us which UK number you use and where callers should be transferred." if region == "uk" else "List the countries, phone numbers and fallback teams we should cover."}</p></section>'
-            '<section><h2>Your quote</h2><p>Ask for an itemised estimate for usage, telephony and any applicable taxes. A recent bill is a useful starting point.</p></section></div>'
-            '<h2>Pricing questions</h2>'
-            '<details><summary>Can I share a recent bill?</summary><p>Yes. Bring an estimate of your connected calls, typical call lengths and transfer volume. You can leave out caller names and numbers.</p></details>'
-            '<details><summary>What if I serve more than one country?</summary><p>Share the countries you cover and the lines you want to use so we can scope your quote.</p></details>'
-        )
-    title = f"AI voice agent pricing for {market['name']}"
     if region == "global":
         title = "AI voice agent pricing by region"
+        lead = "Choose the market you buy in to see plans and usage rates in your currency."
+        content = '<div class="market-choices">' + "".join(
+            f'<section><h2>{escape(m["label"])}</h2>{anchor("See " + m["label"] + " pricing", path_for("/pricing", key))}</section>'
+            for key, m in MARKETS.items() if key != "global"
+        ) + "</div>"
+        return render_block(title, lead, content), title, lead
+
+    currency = MARKET_CURRENCY[region][0]
+    title = f"AI voice agent pricing for {market['name']}"
+    lead = f"Compare Pay as you go and Starter in {currency}. These interim prices are converted from Faloup’s published India rates."
+    def price(rate, *, unit_rate=False):
+        return escape(amount(region, rate, unit_rate=unit_rate))
+
+    content = f"""
+        <div class="market-choices market-plans">
+          <section><h2>Pay as you go</h2><p class="market-plan-price">{price("payg", unit_rate=True)} <small>per 30 seconds</small></p>
+            <p>No monthly fee. Pay for connected calls.</p>{anchor("Book a demo", "/book-demo/?plan=Pay+as+you+go")}</section>
+          <section><h2>Starter</h2><p class="market-plan-price">{price("monthly")} <small>per month</small></p>
+            <p>Includes {price("monthly")} in monthly usage credit. AI voice costs {price("starter", unit_rate=True)} per 30 seconds.</p>
+            {anchor("Book a Starter demo", "/book-demo/?plan=Starter")}</section>
+        </div>
+        <h2>Additional charges</h2>
+        <dl class="market-rate-list">
+          <div><dt>Telephony, per 30 seconds</dt><dd>{price("telephony", unit_rate=True)}</dd></div>
+          <div><dt>Call transfer, per 30 seconds</dt><dd>{price("telephony", unit_rate=True)}</dd></div>
+          <div><dt>Phone number, per month</dt><dd>{price("number")}</dd></div>
+        </dl>
+        <p class="market-note">Prices exclude any applicable taxes. Estimates convert the full charge before rounding to the nearest penny or cent.</p>
+        <section class="market-calculator" data-currency="{currency}" data-locale="{market['lang']}"
+          data-payg-rate="{rate_per_pulse(region, 'payg')}" data-starter-rate="{rate_per_pulse(region, 'starter')}">
+          <h2>Estimate the AI voice cost of a connected call</h2>
+          <label for="regional-call-seconds">Call length in seconds</label>
+          <input id="regional-call-seconds" type="number" min="1" max="600" step="1" inputmode="numeric" value="20">
+          <dl class="market-rate-list" aria-live="polite">
+            <div><dt>Pay as you go</dt><dd data-estimate="payg">{price("payg")}</dd></div>
+            <div><dt>Starter</dt><dd data-estimate="starter">{price("starter")}</dd></div>
+          </dl>
+          <p>Faloup rounds up each connected call to the next 30 seconds.</p>
+        </section>
+        <p class="market-note">Exchange rates from the {anchor("European Central Bank", SOURCE_URL, "market-source")} on {SOURCE_DATE}. The conversion is fixed until Faloup updates local pricing.</p>
+    """
     return render_block(title, lead, content), title, lead
 
 
@@ -117,11 +134,12 @@ def region_menu(path, region):
     for key, market in MARKETS.items():
         href = path_for(destination, key)
         if key == "global":
-            href += "?market=global"
+            continue
         current = ' aria-current="true"' if key == region else ""
         options.append(f'<li><a href="{href}" data-market="{key}"{current}>{escape(market["label"])}</a></li>')
-    return (f'<details class="market-menu"><summary aria-label="Region, {MARKETS[region]["label"]}">'
-            f'{MARKETS[region]["label"]}</summary><ul class="market-list">{"".join(options)}</ul></details>')
+    label = MARKETS[region]["label"]
+    return (f'<details class="market-menu"><summary aria-label="Region, {label}">'
+            f'{label}</summary><ul class="market-list">{"".join(options)}</ul></details>')
 
 
 def apply_metadata(doc, path, region, title, description):
@@ -207,10 +225,10 @@ def build_page(raw, path, region, valid):
     elif path == "/book-demo":
         form = main.select_one(".booking-details")
         if form:
-            handoff = (f'<div class="market-handoff"><h2 data-booking-title>Choose a demo time</h2>'
-                       f'<p data-booking-description>{"Tell us how your UK team handles calls." if region == "uk" else "Tell us which countries and languages you serve." if region == "eu" else "Tell us which calls your team handles."} Continue to Faloup’s booking calendar to select a time.</p>'
+            handoff = (f'<div class="market-handoff"><h2>Choose a demo time</h2>'
+                       f'<p>{"Tell us how your UK team handles calls." if region == "uk" else "Tell us which countries and languages you serve." if region == "eu" else "Tell us which calls your team handles."} Continue to Faloup’s booking calendar to select a time.</p>'
                        f'<p>{anchor("Open booking calendar", LIVE + "/book-demo", "action hosted-booking")}</p>'
-                       f'<p class="market-note"><a data-quote-email href="mailto:help@faloup.com">Email Faloup about pricing</a></p></div>')
+                       "</div>")
             form.replace_with(parse(handoff))
         for element in main.select('.booking-progress, .booking-steps, .booking-step, .booking-calendar, .booking-summary, .booking-content > h2'):
             element.decompose()
@@ -223,15 +241,26 @@ def build_page(raw, path, region, valid):
     elif path == "/" and region != "in":
         cost = main.select_one("#pricing")
         if cost:
-            heading = "Get a quote for " + market["name"] if region != "global" else "Find pricing for your market"
-            content = anchor(quote_label(region) if region != "global" else "See regional pricing", "/pricing/")
-            lead = (f"Tell us your call volume and phone requirements for a quote in {market['currency']}."
-                    if market["currency"] else "See published India rates or request a UK or EU quote.")
+            heading = "Pricing for " + market["name"] if region != "global" else "Find pricing for your market"
+            content = anchor("See pricing", "/pricing/")
+            lead = (f"Pay as you go from {amount(region, 'payg', unit_rate=True)} per 30 seconds, or choose Starter at {amount(region, 'monthly')} per month."
+                    if market["currency"] else "Compare Pay as you go and Starter in your local currency.")
             cost.replace_with(parse(render_block(heading, lead, content, "h2").replace(
                 '<section class="market-block">', '<section class="market-block" id="pricing">', 1)))
-        for price_link in main.select('.call-hero a[href="#pricing"]'):
-            price_link.clear()
-            price_link.append(quote_label(region) if region != "global" else "See regional pricing")
+
+    if path == "/":
+        echo = main.select_one(".call-echo")
+        if echo:
+            echo.decompose()
+        inline_price = main.select_one(".call-intro-actions a.call-mobile-pricing")
+        detached_price = main.select_one(".call-hero a.call-price-link")
+        if inline_price and detached_price:
+            detached_price.decompose()
+            inline_price["class"] = ["call-hero-pricing"]
+        hero_heading = main.select_one(".call-intro h2")
+        if hero_heading:
+            hero_heading.clear()
+            hero_heading.append("Turn conversations into business growth")
 
     if intro:
         lead = main.select_one("h1")
@@ -253,6 +282,8 @@ def build_page(raw, path, region, valid):
             updated = re.sub(r"\b(" + "|".join(substitutions) + r")\b", lambda m: substitutions[m.group()], str(node))
             if updated != str(node):
                 node.replace_with(updated)
+
+    localise_sample(main, region, path)
 
     header = doc.select_one("header")
     navigation = header.select_one("#main-navigation")

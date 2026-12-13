@@ -37,7 +37,6 @@
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 .market-nav-guides { white-space: nowrap; }
-.booking-quote [data-booking-title] { margin-top: .5rem; }
 .market-live-trial { min-height: 44px; display: inline-flex; align-items: center; padding: .45rem .75rem; }
 .market-handoff a { overflow-wrap: anywhere; }
 select.market-select { position: static !important; width: auto !important; height: auto !important; margin: 0 !important; padding: .45rem .75rem !important; border: 1px solid currentColor !important; clip: auto !important; color: #222; background: #fff; border-radius: 4px; }
@@ -54,4 +53,68 @@ select.market-select { position: static !important; width: auto !important; heig
 @media (max-width: 460px) {
   .site-header .header-demo-mobile { padding-inline: .65rem; white-space: nowrap; }
   .site-header .header-demo-mobile svg { display: none; }
+}
+/* The homepage headline, photo, introduction and sample each occupy a grid area. */
+.call-hero::before { display: none; }
+.call-hero .call-hero-frame {
+  min-height: auto;
+  grid-template: "mast mast" auto "handset intro" auto "handset listen" auto / minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(1rem, 3vw, 3rem);
+  padding-block: clamp(1.5rem, 4vw, 4rem);
+}
+.call-hero .call-mast {
+  grid-area: mast;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  column-gap: .24em;
+  margin: 0;
+  font-size: clamp(2.25rem, 13.8cqw, 12rem);
+  line-height: 1.05;
+  white-space: normal;
+}
+.call-hero .call-mast span { -webkit-text-stroke: 0; }
+.call-hero .call-handset {
+  grid-area: handset;
+  align-self: stretch;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+}
+.call-hero .call-handset img { max-height: 100%; }
+.call-hero .call-intro { grid-area: intro; display: block; min-width: 0; padding: 0; }
+.call-hero .call-intro h2 { font-size: clamp(1.75rem, 4vw, 4rem); line-height: 1.13; text-wrap: balance; }
+.call-hero .call-intro p { margin-block: .75rem 0; }
+.call-hero .call-intro-actions { flex-wrap: wrap; gap: .75rem 1.25rem; margin-top: 1rem; }
+.call-hero .call-price-link { white-space: normal; }
+.call-hero .call-listen { grid-area: listen; min-width: 0; padding: clamp(1rem, 2vw, 1.75rem); }
+.call-hero .call-listen::after { display: none; }
+.call-hero .call-listen .sample-caption { flex-wrap: wrap; gap: .25rem 1rem; }
+.call-hero .call-listen .sample-caption > span { white-space: normal; }
+.market-plan-price { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 700; line-height: 1.2; }
+.market-plan-price small { font-size: 1rem; font-weight: 500; white-space: nowrap; }
+.market-rate-list { max-width: 36rem; margin: 1rem 0; }
+.market-rate-list > div { display: flex; justify-content: space-between; align-items: baseline; column-gap: 1rem; padding: .7rem 0; border-bottom: 1px solid #ccd0c9; }
+.market-rate-list dd { margin: 0; flex-shrink: 0; font-weight: 700; text-align: end; font-variant-numeric: tabular-nums; }
+.market-calculator { margin-block: 2.5rem; }
+.market-calculator label { display: block; margin-block: .75rem .35rem; }
+.market-calculator input { padding: .45rem .65rem; min-height: 44px; width: 8rem; border: 1px solid currentColor; border-radius: 3px; font: inherit; }
+.market-source { text-decoration: underline; text-underline-offset: .15em; }
+@media (max-width: 700px) {
+  .call-hero .call-hero-frame { width: var(--frame-width); grid-template: "mast" "intro" "handset" "listen" / minmax(0, 1fr); }
+  .call-hero .call-handset { aspect-ratio: 16 / 9; max-height: 19rem; }
+  .call-hero .call-intro h2 { max-width: 23ch; }
+}
+@media (max-width: 350px) {
+  .site-header .header-demo-mobile { padding-inline: .4rem; }
+  .site-header .market-menu summary { font-size: .75rem; }
+}
+.call-hero .call-hero-pricing { min-height: 44px; display: inline-flex; align-items: center; color: var(--mint); text-decoration: underline; text-underline-offset: .23em; }
+.call-hero .call-handset { align-self: start; }
+.call-hero .call-intro h2 { margin-block: 0; }
+@media (max-width: 700px) {
+  .call-hero .call-listen { width: auto; margin-inline: 0; }
 }

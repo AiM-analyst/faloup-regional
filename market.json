@@ -1,5 +1,5 @@
 {
-  "global": {"label":"Global","name":"your market","lang":"en","hreflang":"x-default","currency":"","timeZone":""},
+  "global": {"label":"Select region","name":"your market","lang":"en","hreflang":"x-default","currency":"","timeZone":""},
   "uk": {"label":"UK","name":"the UK","lang":"en-GB","hreflang":"en-GB","currency":"GBP","timeZone":"Europe/London"},
   "eu": {"label":"EU","name":"the EU","lang":"en","hreflang":"en","currency":"EUR","timeZone":"Europe/Brussels"},
   "in": {"label":"India","name":"India","lang":"en-IN","hreflang":"en-IN","currency":"INR","timeZone":"Asia/Kolkata"}
