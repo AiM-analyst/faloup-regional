@@ -86,7 +86,13 @@ all(".trial-sample").forEach((sample) => {
   const originalPath = icon.getAttribute("d");
   const marks = all("button[aria-pressed]", sample);
   const time = one(".transport small", sample);
-  let pendingSeek;
+  let seekVersion = 0;
+  let seekableSource;
+  const source = audio.src;
+  const mediaStatus = document.createElement("span");
+  mediaStatus.className = "sr-only";
+  mediaStatus.setAttribute("role", "status");
+  sample.append(mediaStatus);
   function timestamp(seconds) {
     if (!Number.isFinite(seconds)) return "0:00";
     return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
@@ -104,23 +110,60 @@ all(".trial-sample").forEach((sample) => {
       play.hidden = true;
     });
   }
-  for (const event of ["timeupdate", "play", "pause", "ended"]) audio.addEventListener(event, updateAudio);
-  audio.addEventListener("loadedmetadata", () => {
-    if (pendingSeek !== undefined) audio.currentTime = pendingSeek;
-    pendingSeek = undefined;
-    updateAudio();
-  });
-  play.onclick = () => audio.paused ? start() : audio.pause();
-  slider.oninput = () => { audio.currentTime = Number(slider.value); };
+  async function loadSeekableSource() {
+    const response = await fetch(source);
+    if (!response.ok) throw new Error("Recording is unavailable");
+    const objectUrl = URL.createObjectURL(await response.blob());
+    await new Promise((resolve, reject) => {
+      const cleanup = () => {
+        audio.removeEventListener("loadedmetadata", loaded);
+        audio.removeEventListener("error", failed);
+      };
+      const loaded = () => { cleanup(); resolve(); };
+      const failed = () => { cleanup(); reject(new Error("Recording failed to load")); };
+      audio.addEventListener("loadedmetadata", loaded);
+      audio.addEventListener("error", failed);
+      audio.src = objectUrl;
+    });
+  }
+  async function seek(seconds, playAfterSeek) {
+    const version = ++seekVersion;
+    const resume = playAfterSeek || !audio.paused;
+    const end = audio.seekable.length ? audio.seekable.end(audio.seekable.length - 1) : 0;
+    try {
+      if (seconds > end) {
+        seekableSource ??= loadSeekableSource().catch((error) => {
+          seekableSource = undefined;
+          throw error;
+        });
+        await seekableSource;
+      }
+      if (version !== seekVersion) return;
+      audio.currentTime = seconds;
+      mediaStatus.textContent = "";
+      if (resume) start();
+    } catch {
+      if (version !== seekVersion) return;
+      if (audio.src !== source) audio.src = source;
+      mediaStatus.textContent = "This chapter is temporarily unavailable. You can play the full recording.";
+    }
+  }
+  for (const event of ["timeupdate", "play", "pause", "ended", "loadedmetadata"]) {
+    audio.addEventListener(event, updateAudio);
+  }
+  play.onclick = () => {
+    seekVersion += 1;
+    if (audio.paused) start();
+    else audio.pause();
+  };
+  slider.onchange = () => { void seek(Number(slider.value), false); };
   marks.forEach((mark) => {
     mark.onclick = () => {
       const time = mark.getAttribute("aria-label")?.match(/(\d+):(\d+)$/);
       if (!time) return;
       const seconds = mark.dataset.seek ? Number(mark.dataset.seek) : Number(time[1]) * 60 + Number(time[2]);
-      if (Number.isFinite(audio.duration)) audio.currentTime = seconds;
-      else pendingSeek = seconds;
       marks.forEach((button) => button.setAttribute("aria-pressed", String(button === mark)));
-      start();
+      void seek(seconds, true);
     };
   });
 });
