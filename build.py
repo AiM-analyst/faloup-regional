@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 import os
 import re
@@ -21,6 +22,10 @@ MARKETS = json.loads((ROOT / "market.json").read_text())
 ARTICLES = json.loads((SOURCE / "articles.json").read_text())
 LEGAL = {"/privacy", "/terms", "/cookies", "/refunds", "/telecom-compliance", "/delivery"}
 LIVE = "https://faloup.com"
+UI_ASSETS = {
+    name: f"/assets/{name}?v=" + sha256((SOURCE / "public" / "assets" / name).read_bytes()).hexdigest()[:12]
+    for name in ("market.css", "market-ui.js")
+}
 
 
 def parse(html):
@@ -316,7 +321,10 @@ def build_page(raw, path, region, valid):
         tag.decompose()
     doc.body["data-market"] = region
     apply_metadata(doc, path, region, title, description)
-    doc.head.append(parse('<link rel="stylesheet" href="/assets/market.css"><script src="/assets/market-ui.js" defer></script>'))
+    doc.head.append(parse(
+        f'<link rel="stylesheet" href="{UI_ASSETS["market.css"]}">'
+        f'<script src="{UI_ASSETS["market-ui.js"]}" defer></script>'
+    ))
     return "<!doctype html>\n" + str(doc.html)
 
 
