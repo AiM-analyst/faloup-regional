@@ -18,7 +18,9 @@ The static preview exposes /uk/, /eu/ and /in/ directly. Cloudflare Pages middle
 
 ## Deploy to Cloudflare Pages
 
-Use a Git-connected Pages project, production branch `main`, no framework preset, repository root, and output directory `dist`. Build with `python3 -m pip install -r requirements.txt && python3 build.py && python3 check.py`. Run the same build from the repository root before deploying with Wrangler.
+The Cloudflare project uses direct uploads. After building and checking the frontend, run `python3 package_pages.py /path/to/faloup-pages.zip`, then upload the ZIP to the Pages project. The ZIP includes the edge code for region detection.
+
+For a separate Git-connected Pages project, use production branch `main`, no framework preset, repository root, and output directory `dist`. Build with `python3 -m pip install -r requirements.txt && python3 build.py && python3 check.py`.
 
 The default Pages build sets `noindex` while the existing Faloup site is live. When this build becomes the canonical production site, set `SITE_ORIGIN` to its HTTPS origin and `INDEX_SITE=1`. Rebuild and verify the new sitemap, alternate tags and canonicals before submitting the sitemap. If the production host will be `faloup.com`, update the booking and voice links in `build.py` to point to their live service or restore their integration before moving that hostname. The current booking and live voice hand-offs depend on Faloup’s existing site.
 
