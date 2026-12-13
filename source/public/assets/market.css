@@ -51,3 +51,7 @@ select.market-select { position: static !important; width: auto !important; heig
   .site-header .header-demo-mobile { gap: 0; padding-inline: .4rem; font-size: .8125rem; }
   .site-header .header-demo-mobile svg { display: none; }
 }
+@media (max-width: 460px) {
+  .site-header .header-demo-mobile { padding-inline: .65rem; white-space: nowrap; }
+  .site-header .header-demo-mobile svg { display: none; }
+}
