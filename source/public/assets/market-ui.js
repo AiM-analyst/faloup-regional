@@ -4,7 +4,6 @@ const one = (selector, root = document) => root.querySelector(selector);
 const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 const params = new URLSearchParams(location.search);
 
-const marketMenu = one(".market-menu");
 const navigation = one("#main-navigation");
 const menuButton = one(".menu-toggle");
 
@@ -15,32 +14,18 @@ function toggleNavigation(open) {
 }
 
 menuButton?.addEventListener("click", () => {
-  const open = menuButton.getAttribute("aria-expanded") !== "true";
-  if (open && marketMenu) marketMenu.open = false;
-  toggleNavigation(open);
-});
-marketMenu?.addEventListener("toggle", () => {
-  if (marketMenu.open && menuButton) toggleNavigation(false);
-});
-document.addEventListener("click", (event) => {
-  if (marketMenu?.open && !marketMenu.contains(event.target)) marketMenu.open = false;
+  toggleNavigation(menuButton.getAttribute("aria-expanded") !== "true");
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
-  if (marketMenu?.open) {
-    marketMenu.open = false;
-    marketMenu.querySelector("summary").focus();
-  } else if (menuButton?.getAttribute("aria-expanded") === "true") {
+  if (event.key === "Escape" && menuButton?.getAttribute("aria-expanded") === "true") {
     toggleNavigation(false);
     menuButton.focus();
   }
 });
-all("[data-market]", marketMenu ?? document).forEach((link) => {
+all(".market-switcher a").forEach((link) => {
   link.addEventListener("click", () => {
-    const secure = location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = "faloup_market=" + link.dataset.market + "; Path=/; Max-Age=15552000; SameSite=Lax" + secure;
     const url = new URL(link.href);
-    for (const [key, value] of params) if (key !== "market") url.searchParams.set(key, value);
+    for (const [key, value] of params) if (key !== "market") url.searchParams.append(key, value);
     url.hash = location.hash;
     link.href = url.href;
   });
@@ -51,8 +36,7 @@ if (transcript) {
   one('[aria-haspopup="dialog"]')?.addEventListener("click", () => transcript.showModal());
   one("button", transcript)?.addEventListener("click", () => transcript.close());
 }
-const regionLabels = { uk: "UK", eu: "EU", in: "India", global: "" };
-const region = regionLabels[document.body.dataset.market ?? "global"];
+const region = document.body.dataset.market.toUpperCase();
 const booking = one(".hosted-booking");
 if (booking) {
   const url = new URL(booking.href);
@@ -72,7 +56,7 @@ if (cookieTrigger) {
   document.body.append(dialog);
   cookieTrigger.addEventListener("click", () => dialog.showModal());
   dialog.addEventListener("close", () => {
-    if (dialog.returnValue === "clear") document.cookie = "faloup_market=; Path=/; Max-Age=0; SameSite=Lax";
+    if (dialog.returnValue === "clear") document.cookie = "faloup_market=; Path=/; Max-Age=0; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
     dialog.returnValue = "";
   });
 }
@@ -182,7 +166,7 @@ function makeSelect(button) {
   button.replaceWith(select);
   return select;
 }
-const tryPath = document.body.dataset.market === "global" ? "/try-faloup/" : "/" + document.body.dataset.market + "/try-faloup/";
+const tryPath = "/" + document.body.dataset.market + "/try-faloup/";
 const homepageWorkflow = one("#workflows [role=combobox]");
 if (homepageWorkflow) {
   const select = makeSelect(homepageWorkflow);
@@ -276,54 +260,6 @@ if (support) {
       content.innerHTML = copy;
     };
   });
-}
-
-const priceCalculator = one(".pulse-try input");
-if (priceCalculator) {
-  const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2 });
-  const switches = all(".pulse-plan-switch");
-  let starter = false;
-  function cost(seconds, pulse) {
-    return Math.ceil(seconds / pulse) * (pulse / 30) * (starter ? 1.75 : 2.5);
-  }
-  function updateEstimate() {
-    const seconds = priceCalculator.valueAsNumber;
-    const amounts = all(".pulse-try dd");
-    const note = one(".pulse-try > p");
-    if (!Number.isInteger(seconds) || seconds < 1 || seconds > 600) {
-      amounts.forEach((amount) => { amount.textContent = "—"; });
-      note.textContent = "Enter a call length from 1 to 600 seconds.";
-      return;
-    }
-    const short = cost(seconds, 30);
-    const long = cost(seconds, 60);
-    amounts[0].textContent = inr.format(short);
-    amounts[1].textContent = inr.format(long);
-    note.textContent = short === long ? "Both billing intervals cost the same for this call." : "A " + seconds + "-second call costs " + inr.format(long - short) + " less on a 30-second pulse.";
-  }
-  switches.forEach((group) => all("button", group).forEach((button, index) => {
-    button.onclick = () => {
-      starter = index === 1;
-      switches.forEach((row) => all("button", row).forEach((item, i) => item.setAttribute("aria-pressed", String(i === index))));
-      all(".pulse-table tbody tr").forEach((row) => {
-        const [sample, ...cells] = row.cells;
-        const seconds = Number.parseInt(sample.textContent, 10);
-        cells.forEach((cell, i) => {
-          const amount = one("strong", cell) || cell.firstElementChild;
-          if (amount) amount.textContent = inr.format(cost(seconds, i ? 60 : 30));
-        });
-      });
-      const worked = one(".pulse-worked");
-      if (worked) {
-        const figures = all("dd, .pulse-worked-total strong", worked);
-        const short = 340 * cost(20, 30) + 660 * cost(85, 30);
-        const long = 340 * cost(20, 60) + 660 * cost(85, 60);
-        if (figures.length >= 3) [short, long, long - short].forEach((value, i) => { figures[i].textContent = inr.format(value); });
-      }
-      updateEstimate();
-    };
-  }));
-  priceCalculator.addEventListener("input", updateEstimate);
 }
 
 const regionalCalculator = one(".market-calculator");

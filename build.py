@@ -19,6 +19,7 @@ DIST = ROOT / "dist"
 ORIGIN = os.getenv("SITE_ORIGIN", "https://faloup-regional.pages.dev").rstrip("/")
 INDEX_SITE = os.getenv("INDEX_SITE", "0") == "1"
 MARKETS = json.loads((ROOT / "market.json").read_text())
+DEFAULT_MARKET = "uk"
 ARTICLES = json.loads((SOURCE / "articles.json").read_text())
 LEGAL = {"/privacy", "/terms", "/cookies", "/refunds", "/telecom-compliance", "/delivery"}
 LIVE = "https://faloup.com"
@@ -33,8 +34,9 @@ def parse(html):
 
 
 def path_for(path, region):
-    prefix = "" if region == "global" or path in LEGAL else f"/{region}"
-    return prefix + ("/" if path == "/" else path + "/")
+    if path == "/404":
+        return "/404.html"
+    return f"/{region}" + ("/" if path == "/" else path + "/")
 
 
 def anchor(label, path, css="action"):
@@ -49,18 +51,9 @@ def render_block(title, lead, content="", heading="h1"):
 
 def pricing(region):
     market = MARKETS[region]
-    if region == "global":
-        title = "AI voice agent pricing by region"
-        lead = "Choose the market you buy in to see plans and usage rates in your currency."
-        content = '<div class="market-choices">' + "".join(
-            f'<section><h2>{escape(m["label"])}</h2>{anchor("See " + m["label"] + " pricing", path_for("/pricing", key))}</section>'
-            for key, m in MARKETS.items() if key != "global"
-        ) + "</div>"
-        return render_block(title, lead, content), title, lead
-
     currency = MARKET_CURRENCY[region][0]
     title = f"AI voice agent pricing for {market['name']}"
-    lead = f"Compare Pay as you go and Starter in {currency}. These interim prices are converted from Faloup’s published India rates."
+    lead = f"Compare Pay as you go and Starter in {currency}. These interim prices are converted from Faloup’s published base rates."
     def price(rate, *, unit_rate=False):
         return escape(amount(region, rate, unit_rate=unit_rate))
 
@@ -133,18 +126,17 @@ def guide_article(slug):
     return render_block(article["title"], article["summary"], content)
 
 
-def region_menu(path, region):
-    destination = "/" if path in LEGAL or path == "/404" else path
-    options = []
+def region_switcher(path, region):
+    destination = "/" if path == "/404" else path
+    controls = []
     for key, market in MARKETS.items():
-        href = path_for(destination, key)
-        if key == "global":
-            continue
-        current = ' aria-current="true"' if key == region else ""
-        options.append(f'<li><a href="{href}" data-market="{key}"{current}>{escape(market["label"])}</a></li>')
-    label = MARKETS[region]["label"]
-    return (f'<details class="market-menu"><summary aria-label="Region, {label}">'
-            f'{label}</summary><ul class="market-list">{"".join(options)}</ul></details>')
+        label = escape(market["label"])
+        if key == region:
+            controls.append(f'<span aria-current="true">{label}</span>')
+        else:
+            href = path_for(destination, key) + "?market=" + key
+            controls.append(f'<a href="{href}" data-market="{key}">{label}</a>')
+    return '<div class="market-switcher" role="group" aria-label="Region">' + "".join(controls) + "</div>"
 
 
 def apply_metadata(doc, path, region, title, description):
@@ -169,10 +161,12 @@ def apply_metadata(doc, path, region, title, description):
     tag = href("canonical")
     tag["href"] = canonical
     doc.head.append(tag)
-    if path not in LEGAL and path != "/404":
-        for key, market in MARKETS.items():
+    if path != "/404":
+        alternates = [(market["hreflang"], key) for key, market in MARKETS.items()]
+        alternates.append(("x-default", DEFAULT_MARKET))
+        for language, key in alternates:
             tag = href("alternate")
-            tag["hreflang"] = market["hreflang"]
+            tag["hreflang"] = language
             tag["href"] = ORIGIN + path_for(path, key)
             doc.head.append(tag)
     graph = [
@@ -206,7 +200,7 @@ def build_page(raw, path, region, valid):
     market = MARKETS[region]
     intro = market_intro(path, region)
 
-    if path == "/pricing" and region != "in":
+    if path == "/pricing":
         markup, title, description = pricing(region)
         title += " | Faloup"
         main.clear()
@@ -243,13 +237,12 @@ def build_page(raw, path, region, valid):
             voice.replace_with(parse(anchor("Try a live voice call", LIVE + "/try-faloup", "market-live-trial")))
         for note in main.select(".trial-availability-note"):
             note.decompose()
-    elif path == "/" and region != "in":
+    elif path == "/":
         cost = main.select_one("#pricing")
         if cost:
-            heading = "Pricing for " + market["name"] if region != "global" else "Find pricing for your market"
+            heading = "Pricing for " + market["name"]
             content = anchor("See pricing", "/pricing/")
-            lead = (f"Pay as you go from {amount(region, 'payg', unit_rate=True)} per 30 seconds, or choose Starter at {amount(region, 'monthly')} per month."
-                    if market["currency"] else "Compare Pay as you go and Starter in your local currency.")
+            lead = f"Pay as you go from {amount(region, 'payg', unit_rate=True)} per 30 seconds, or choose Starter at {amount(region, 'monthly')} per month."
             cost.replace_with(parse(render_block(heading, lead, content, "h2").replace(
                 '<section class="market-block">', '<section class="market-block" id="pricing">', 1)))
 
@@ -312,9 +305,9 @@ def build_page(raw, path, region, valid):
     button = header.select_one(".menu-toggle")
     if button:
         button.wrap(doc.new_tag("div", attrs={"class": "market-tools"}))
-        button.insert_before(parse(region_menu(path, region)))
+        button.insert_before(parse(region_switcher(path, region)))
     else:
-        header.append(parse(region_menu(path, region)))
+        header.append(parse(region_switcher(path, region)))
     for script in doc.body.select("script"):
         script.decompose()
     for tag in doc.select('link[rel="modulepreload"], link[rel="preload"][as="script"]'):
@@ -339,19 +332,25 @@ def run():
     pages["/pricing"] = pages.pop("/in/pricing")
     pages["/guides"] = pages["/industry"]
     pages.update({"/guides/" + slug: pages["/industry"] for slug in ARTICLES})
-    pathnames = sorted(set(pages) - LEGAL)
+    pathnames = sorted(pages)
     (ROOT / "regional-paths.json").write_text(json.dumps(pathnames, indent=2) + "\n")
     route_paths = ["/" if path == "/" else path + suffix for path in pathnames for suffix in ("", "/")]
+    route_paths.extend(["/uk/*", "/eu/*", "/in/*", "/uk", "/eu", "/in"])
     (DIST / "_routes.json").write_text(json.dumps({"version": 1, "include": route_paths, "exclude": []}) + "\n")
     urls = []
     for path, raw in pages.items():
-        for region in (["global"] if path in LEGAL else MARKETS):
+        for region in MARKETS:
             public_path = path_for(path, region)
             file = DIST / public_path.lstrip("/") / "index.html"
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(build_page(raw, path, region, pages))
             urls.append(ORIGIN + public_path)
-    (DIST / "404.html").write_text(build_page(pages["/"], "/404", "global", pages))
+    (DIST / "404.html").write_text(build_page(pages["/"], "/404", DEFAULT_MARKET, pages))
+    (DIST / "index.html").write_text(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Faloup</title>'
+        '<meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=/uk/"></head>'
+        '<body><p>Visit Faloup for <a href="/uk/">the UK</a> or <a href="/eu/">the EU</a>.</p></body></html>'
+    )
     url_tags = "".join(f"  <url><loc>{xml_escape(url)}</loc></url>\n" for url in sorted(urls))
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

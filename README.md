@@ -1,6 +1,6 @@
 # Faloup regional frontend
 
-A static rebuild of Faloup’s public site using its existing brand and presentation assets. The UK and EU versions use regional English copy and fixed interim equivalents in GBP and EUR. Update the source rates or exchange-rate snapshot in `pricing.py` when local prices are set. India retains its published INR pricing and calculator. Global serves as the fallback market.
+A static rebuild of Faloup’s public site using its existing brand and presentation assets. The UK and EU versions use regional English copy and fixed interim equivalents in GBP and EUR. Update the source rates or exchange-rate snapshot in `pricing.py` when local prices are set. UK is the fallback market when a supported EU country is not detected and there is no saved preference.
 
 ## Develop
 
@@ -14,7 +14,7 @@ python3 -m venv .venv
 .venv/bin/python -m http.server 8197 -d dist
 ```
 
-The static preview exposes /uk/, /eu/ and /in/ directly. Cloudflare Pages middleware chooses the regional route on visits to unprefixed marketing URLs. A chosen region takes priority over the Cloudflare country signal. Shared policies sit at their existing paths. Booking and microphone-based voice trials link to Faloup’s live flow. Guided practice and recorded examples run locally in the browser.
+The static preview exposes /uk/ and /eu/ directly. On Cloudflare, unprefixed pages and former India URLs redirect to the selected market. A saved choice takes priority over the Cloudflare country signal. The visible UK and EU links switch to the counterpart page and save the market through the edge, including with JavaScript disabled. Policy links resolve within the active market. Booking and microphone-based voice trials link to Faloup’s live flow. Guided practice and recorded examples run locally in the browser.
 
 ## Deploy to Cloudflare Pages
 
@@ -24,7 +24,7 @@ For a separate Git-connected Pages project, use production branch `main`, no fra
 
 The default Pages build sets `noindex` while the existing Faloup site is live. When this build becomes the canonical production site, set `SITE_ORIGIN` to its HTTPS origin and `INDEX_SITE=1`. Rebuild and verify the new sitemap, alternate tags and canonicals before submitting the sitemap. If the production host will be `faloup.com`, update the booking and voice links in `build.py` to point to their live service or restore their integration before moving that hostname. The current booking and live voice hand-offs depend on Faloup’s existing site.
 
-The geography mapping is in `market.mjs`, rates displayed for India come from the existing Faloup content, and the regional quote copy is in `build.py`. Original public HTML snapshots and self-hosted assets are in `source/`. The shared guides live in `source/articles.json`.
+The geography mapping is in `market.mjs`, the interim conversion is in `pricing.py`, and the regional pricing presentation is in `build.py`. Original public HTML snapshots and self-hosted assets are in `source/`. The shared guides live in `source/articles.json`.
 
 ## Search and content
 

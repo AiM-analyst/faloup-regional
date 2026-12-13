@@ -5,7 +5,7 @@ from xml.etree import ElementTree
 
 from bs4 import BeautifulSoup
 
-from build import DIST, INDEX_SITE, ORIGIN, MARKETS, LEGAL
+from build import DIST, INDEX_SITE, ORIGIN, MARKETS
 
 pages = {}
 errors = []
@@ -14,15 +14,24 @@ for file in DIST.rglob("*.html"):
     pages[path] = BeautifulSoup(file.read_text(), "html.parser")
 
 for path, doc in pages.items():
+    if path == "/":
+        continue
     if len(doc.select("h1")) != 1:
         errors.append(f"{path} needs one h1")
     canonicals = doc.select('link[rel="canonical"]')
     if path != "/404.html" and (len(canonicals) != 1 or canonicals[0]["href"] != ORIGIN + path):
         errors.append(f"{path} has an incorrect canonical")
     alts = {tag["hreflang"]: tag["href"] for tag in doc.select('link[rel="alternate"][hreflang]')}
-    if path.rstrip("/") not in LEGAL and path != "/404.html":
-        if len(alts) != len(MARKETS) or ORIGIN + path not in alts.values():
+    if path != "/404.html":
+        if len(alts) != len(MARKETS) + 1 or ORIGIN + path not in alts.values():
             errors.append(f"{path} lacks self-referencing alternates")
+        market = path.split("/")[1]
+        if market not in MARKETS or doc.body.get("data-market") != market:
+            errors.append(f"{path} is outside the supported markets")
+        region_link = doc.select_one(".market-switcher a")
+        other = next(key for key in MARKETS if key != market)
+        if region_link is None or region_link.get("href") != "/" + other + path[len(market) + 1:] + "?market=" + other:
+            errors.append(f"{path} does not switch to its counterpart")
     for url in alts.values():
         target = urlsplit(url).path
         siblings = {tag["hreflang"]: tag["href"] for tag in pages[target].select('link[rel="alternate"][hreflang]')} if target in pages else {}
@@ -51,11 +60,11 @@ for path, doc in pages.items():
 
 xml = ElementTree.parse(DIST / "sitemap.xml")
 sitemap = {e.text for e in xml.iter() if e.tag.endswith("}loc")}
-linked = {ORIGIN + path for path in pages if path != "/404.html"}
+linked = {ORIGIN + path for path in pages if path not in {"/", "/404.html"}}
 if sitemap != linked:
     errors.append("Sitemap URLs differ from the generated pages")
 if errors:
     for error, count in Counter(errors).items():
         print(error, f"({count})" if count > 1 else "")
     raise SystemExit(1)
-print(f"Verified {len(pages) - 1} routes, canonical URLs, hreflang, sitemap and internal links/assets")
+print(f"Verified {len(pages) - 2} routes, canonical URLs, hreflang, sitemap and internal links/assets")

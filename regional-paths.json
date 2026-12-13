@@ -1,6 +1,8 @@
 [
   "/",
   "/book-demo",
+  "/cookies",
+  "/delivery",
   "/guides",
   "/guides/compare-voice-agent-quotes",
   "/guides/eu-multilingual-call-handoffs",
@@ -23,5 +25,9 @@
   "/industry/technology",
   "/industry/travel-hospitality",
   "/pricing",
+  "/privacy",
+  "/refunds",
+  "/telecom-compliance",
+  "/terms",
   "/try-faloup"
 ]

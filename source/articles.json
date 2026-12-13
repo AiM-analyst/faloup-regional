@@ -30,11 +30,11 @@
     "summary": "Compare billing intervals, connected call lengths, phone numbers and transfers on the same sample of calls.",
     "sections": [
       ["Use a representative call sample", "Collect the number of connected calls, their durations and how many went to a colleague. Include short calls as well as longer calls. A monthly average can hide the effect of rounding up each individual call."],
-      ["Check how each call is rounded", "A 20-second connected call rounds to 30 billable seconds on a 30-second interval and 60 billable seconds on a 60-second interval. Use each quote’s actual rate and interval when comparing totals. Faloup’s published India pricing gives a worked example of this calculation."],
+      ["Check how each call is rounded", "A 20-second connected call rounds to 30 billable seconds on a 30-second interval and 60 billable seconds on a 60-second interval. Use each quote’s actual rate and interval when comparing totals. Faloup’s pricing calculator gives a worked example."],
       ["Ask for an itemised estimate", "Ask the provider to list agent usage, phone numbers, telephony, transfers and applicable taxes. If you buy for a UK team, ask for GBP. If your team serves more than one EU country, list each market and ask which parts of the estimate vary. Measure the same sample across providers so you can compare totals."]
     ],
     "sources": [
-      ["Faloup’s India pricing and worked billing examples", "https://faloup.com/in/pricing"],
+      ["Faloup’s pricing and worked billing examples", "/pricing/"],
       ["Faloup’s example workflows", "/industry/"]
     ]
   }
