@@ -85,14 +85,18 @@ all(".trial-sample").forEach((sample) => {
   const icon = one("path", play);
   const originalPath = icon.getAttribute("d");
   const marks = all("button[aria-pressed]", sample);
+  const time = one(".transport small", sample);
   let pendingSeek;
+  function timestamp(seconds) {
+    if (!Number.isFinite(seconds)) return "0:00";
+    return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+  }
   function updateAudio() {
     if (Number.isFinite(audio.duration)) slider.max = audio.duration;
     slider.value = audio.currentTime;
     play.setAttribute("aria-label", audio.paused ? "Play sample" : "Pause sample");
     icon.setAttribute("d", audio.paused ? originalPath : "M9 5v14M15 5v14");
-    const time = one(".transport time", sample);
-    if (time) time.textContent = Math.floor(audio.currentTime / 60) + ":" + String(Math.floor(audio.currentTime % 60)).padStart(2, "0");
+    if (time) time.textContent = timestamp(audio.currentTime) + " / " + timestamp(audio.duration);
   }
   function start() {
     audio.play().catch(() => {

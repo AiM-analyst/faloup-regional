@@ -12,6 +12,7 @@ MARKET_DEMOS = {
     "eu": {"Asha": "Amélie", "Arjun": "Luca", "Riverside Physio": "Brussels Physio"},
 }
 MOMENT_INPUTS = (1, 9, 12)
+RECORDING_LABELS = {"uk": "British English demo", "eu": "English demo with French and Italian accents"}
 
 
 def local_text(text, region):
@@ -62,9 +63,9 @@ def localise_sample(main, region, path):
             label = mark.find(string=lambda text: text and re.fullmatch(r"\d+:\d+", text))
             if label:
                 label.replace_with(stamp)
+    for caption in main.select(".sample-caption > span"):
+        caption.string = RECORDING_LABELS[region] if ready else "Demo transcript"
     if not ready:
-        for caption in main.select(".sample-caption > span"):
-            caption.string = "Demo transcript"
         for note in main.select(".trial-recorded p"):
             if "Play the whole call" in note.get_text():
                 note.string = "Open the transcript to follow the conversation."
