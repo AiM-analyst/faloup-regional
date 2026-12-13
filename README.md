@@ -1,0 +1,29 @@
+# Faloup regional frontend
+
+A static rebuild of Faloup’s public site using its existing brand and presentation assets. The UK and EU versions use regional English copy and quote requests in GBP and EUR. India retains its published INR pricing and calculator. Global serves as the fallback market.
+
+## Develop
+
+Use Python 3.9 or newer.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python build.py
+.venv/bin/python check.py
+.venv/bin/python -m http.server 8197 -d dist
+```
+
+The static preview exposes /uk/, /eu/ and /in/ directly. Cloudflare Pages middleware chooses the regional route on visits to unprefixed marketing URLs. A chosen region takes priority over the Cloudflare country signal. Shared policies sit at their existing paths. Booking and microphone-based voice trials link to Faloup’s live flow. Guided practice and recorded examples run locally in the browser.
+
+## Deploy to Cloudflare Pages
+
+Use a Git-connected Pages project, production branch `main`, no framework preset, repository root, and output directory `dist`. Build with `python3 -m pip install -r requirements.txt && python3 build.py && python3 check.py`. Run the same build from the repository root before deploying with Wrangler.
+
+The default Pages build sets `noindex` while the existing Faloup site is live. When this build becomes the canonical production site, set `SITE_ORIGIN` to its HTTPS origin and `INDEX_SITE=1`. Rebuild and verify the new sitemap, alternate tags and canonicals before submitting the sitemap. If the production host will be `faloup.com`, update the booking and voice links in `build.py` to point to their live service or restore their integration before moving that hostname. The current booking and live voice hand-offs depend on Faloup’s existing site.
+
+The geography mapping is in `market.mjs`, rates displayed for India come from the existing Faloup content, and the regional quote copy is in `build.py`. Original public HTML snapshots and self-hosted assets are in `source/`. The shared guides live in `source/articles.json`.
+
+## Search and content
+
+The build applies the [claude-seo international SEO guidance](https://github.com/AgriciDaniel/claude-seo/tree/main/skills/seo-hreflang) for reciprocal hreflang, exact canonical URLs and a fallback version. The [claude-blog on-page checklist](https://github.com/AgriciDaniel/claude-blog/tree/main/skills/blog-seo-check) informed the guides’ answer-first summaries, descriptive links, sources and Article metadata. `check.py` checks the generated documents, their route relationships, the sitemap and internal links and assets.

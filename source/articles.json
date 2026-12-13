@@ -1,0 +1,41 @@
+{
+  "uk-business-phone-routing": {
+    "title": "How to route UK business calls with a voice agent",
+    "summary": "Start with your existing business number, your opening hours and the point at which a caller should reach a person.",
+    "sections": [
+      ["Inventory your business numbers", "List the lines customers already dial and where each line currently lands. Ofcom identifies 01 and 02 as geographic numbers and 03 as non-geographic numbers charged at the same rate as 01 and 02. Ask your provider which forwarding, porting or routing options apply to your specific number."],
+      ["Draw the out-of-hours route", "Write one route for calls during opening hours and another for evenings, weekends and bank holidays. Decide where appointment requests, urgent queries and general enquiries go. Document when you can promise a callback and who owns the callback list."],
+      ["Test a transfer before switching the line", "Ask one colleague to call from outside the business and request a person. Try the same call when the receiving line is busy. At a minimum, the agent should identify the reason for the call, explain what happens next and capture the callback details your team actually needs."]
+    ],
+    "sources": [
+      ["Ofcom’s guide to UK phone numbers and call costs", "https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/phone-numbers-and-call-costs"],
+      ["Faloup’s guided call examples", "/try-faloup/"]
+    ]
+  },
+  "eu-multilingual-call-handoffs": {
+    "title": "Planning multilingual call hand-offs in the EU",
+    "summary": "Define a fallback by language and country, then test what the receiving team sees when a voice agent transfers a call.",
+    "sections": [
+      ["Start with the languages your callers use", "For each country you serve, write the expected greeting languages, the team that handles each language and the local operating hours. Give callers a clear way to request a person or change language. Test that request mid-conversation as well as at the start."],
+      ["Send the receiving team a short hand-off", "Agree on the information needed to finish the task. For a routine service enquiry, that might be the reason for calling and an agreed callback window. The European Commission’s GDPR guidance describes data minimisation as limiting personal data to what is necessary for the purpose. Review your recording and retention practices with the people responsible for privacy."],
+      ["Run a caller test for each fallback", "Have a colleague place a call in each test language. Include an unavailable transfer target, a caller who declines a callback and a name the agent struggles to hear. Note whether the next step is clear and whether the receiving team can act on the hand-off."]
+    ],
+    "sources": [
+      ["European Commission guidance on GDPR principles", "https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en"],
+      ["Faloup’s guided call examples", "/try-faloup/"]
+    ]
+  },
+  "compare-voice-agent-quotes": {
+    "title": "How to compare AI voice agent quotes",
+    "summary": "Compare billing intervals, connected call lengths, phone numbers and transfers on the same sample of calls.",
+    "sections": [
+      ["Use a representative call sample", "Collect the number of connected calls, their durations and how many went to a colleague. Include short calls as well as longer calls. A monthly average can hide the effect of rounding up each individual call."],
+      ["Check how each call is rounded", "A 20-second connected call rounds to 30 billable seconds on a 30-second interval and 60 billable seconds on a 60-second interval. Use each quote’s actual rate and interval when comparing totals. Faloup’s published India pricing gives a worked example of this calculation."],
+      ["Ask for an itemised estimate", "Ask the provider to list agent usage, phone numbers, telephony, transfers and applicable taxes. If you buy for a UK team, ask for GBP. If your team serves more than one EU country, list each market and ask which parts of the estimate vary. Measure the same sample across providers so you can compare totals."]
+    ],
+    "sources": [
+      ["Faloup’s India pricing and worked billing examples", "https://faloup.com/in/pricing"],
+      ["Faloup’s example workflows", "/industry/"]
+    ]
+  }
+}
