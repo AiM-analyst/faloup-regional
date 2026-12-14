@@ -116,3 +116,36 @@ select.market-select { position: static !important; width: auto !important; heig
   .site-header .header-demo-mobile { display: none; }
   .site-header .market-tools { margin-inline-start: auto; }
 }
+
+/* Hallmark review: P4 H5 E4 S5 R5 V4 */
+:root { --faloup-hero: #171b1d; --faloup-hero-line: #3b4545; --faloup-canvas: #f4f5ef; --faloup-copy: #222c29; }
+.call-hero { background: var(--faloup-hero); }
+.call-hero .call-hero-frame {
+  grid-template: "mast handset" auto "intro handset" auto "listen listen" auto / minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: clamp(1.1rem, 2.6vw, 2.45rem);
+  padding-block: clamp(2rem, 5vw, 5rem) clamp(1.6rem, 4vw, 3rem);
+}
+.call-hero .call-mast {
+  display: block;
+  max-width: 11ch;
+  font-size: clamp(3.25rem, 7.7vw, 8.1rem);
+  line-height: .98;
+  color: var(--mint);
+  text-transform: none;
+}
+.call-hero .call-mast span { color: var(--mint); }
+.call-hero .call-handset { max-height: 28rem; min-height: 100%; align-self: stretch; aspect-ratio: auto; border: 1px solid var(--faloup-hero-line); }
+.call-hero .call-intro h2 { font-size: clamp(1.2rem, 2.35vw, 2.35rem); }
+.call-hero .call-listen { justify-self: stretch; margin: 0; width: 100%; }
+.market-block { background: var(--faloup-canvas); color: var(--faloup-copy); }
+.market-plans { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.market-plans > section { border-top: 3px solid var(--faloup-copy); }
+.brand-footer > .footer-region { width: min(100% - 2rem, 78rem); margin: 1rem auto 0; padding-block: 1rem; border-top: 1px solid var(--faloup-hero-line); }
+.cms-article { width: min(100% - 2rem, 68ch); margin-inline: auto; padding-block: clamp(2rem, 6vw, 6rem); overflow-wrap: anywhere; }
+.cms-article h1 { margin: .9em 0 .35em; line-height: 1.05; font-size: clamp(2.1rem, 5vw, 4.5rem); }
+.cms-article h2, .cms-article h3, .cms-article p { margin-block: .75em; }
+.cms-article a { text-decoration: underline; }
+@media (max-width: 720px) {
+  .call-hero .call-hero-frame { grid-template: "mast" "intro" "handset" "listen" / minmax(0, 1fr); }
+  .call-hero .call-handset { min-height: 0; max-height: 15rem; aspect-ratio: 2.2; }
+}

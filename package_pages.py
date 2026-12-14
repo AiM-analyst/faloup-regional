@@ -7,17 +7,18 @@ from build import DIST, ROOT
 
 
 def worker_source():
+    editorial = (ROOT / "cms" / "worker.mjs").read_text()
     market = (ROOT / "market.mjs").read_text()
     paths = (ROOT / "regional-paths.json").read_text().strip()
     middleware = (ROOT / "functions" / "_middleware.js").read_text()
     body = "\n".join(line for line in middleware.splitlines() if not line.startswith("import "))
     entry = """export default {
   fetch(request, env) {
-    return onRequest({ request, next: () => env.ASSETS.fetch(request) });
+    return editorialFetch(request, env, () => onRequest({ request, next: () => env.ASSETS.fetch(request) }));
   }
 };
 """
-    return f"{market}\nconst regionalPaths = {paths};\n{body}\n{entry}"
+    return f"{editorial}\n{market}\nconst regionalPaths = {paths};\n{body}\n{entry}"
 
 
 def package(output):

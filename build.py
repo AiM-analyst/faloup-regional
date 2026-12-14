@@ -9,6 +9,7 @@ from urllib.parse import urlsplit, urlunsplit
 from xml.sax.saxutils import escape as xml_escape
 
 from bs4 import BeautifulSoup
+from cms.prepare import prepare
 
 from demo_audio import localise_sample
 from pricing import MARKET_CURRENCY, SOURCE_DATE, SOURCE_URL, amount, rate_per_pulse
@@ -167,7 +168,7 @@ def region_switcher(path, region):
             controls.append(f'<span aria-current="true">{label}</span>')
         else:
             href = path_for(destination, key) + "?market=" + key
-            controls.append(f'<a href="{href}" data-market="{key}">{label}</a>')
+            controls.append(f'<a href="{href}" data-market-link="{key}">{label}</a>')
     return '<div class="market-switcher" role="group" aria-label="Region">' + "".join(controls) + "</div>"
 
 
@@ -302,9 +303,13 @@ def build_page(raw, path, region, valid):
             detached_price.decompose()
             inline_price["class"] = ["call-hero-pricing"]
         hero_heading = main.select_one(".call-intro h2")
+        mast = main.select_one(".call-mast")
+        if mast:
+            mast.clear()
+            mast.append(parse('Make every <span>call count.</span>'))
         if hero_heading:
             hero_heading.clear()
-            hero_heading.append("Turn conversations into business growth")
+            hero_heading.append("AI voice agents for business calls")
 
     if intro:
         lead = main.select_one("h1")
@@ -351,9 +356,9 @@ def build_page(raw, path, region, valid):
     button = header.select_one(".menu-toggle")
     if button:
         button.wrap(doc.new_tag("div", attrs={"class": "market-tools"}))
-        button.insert_before(parse(region_switcher(path, region)))
-    else:
-        header.append(parse(region_switcher(path, region)))
+    footer = doc.select_one("footer")
+    if footer:
+        footer.append(parse(f'<div class="footer-region">{region_switcher(path, region)}</div>'))
     for script in doc.body.select("script"):
         script.decompose()
     for tag in doc.select('link[rel="modulepreload"], link[rel="preload"][as="script"]'):
@@ -402,6 +407,7 @@ def run():
                                      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + url_tags + "</urlset>\n")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n")
+    prepare(DIST, "Faloup", "guides")
     print(f"Generated {len(urls)} pages and a shared 404 page")
 
 

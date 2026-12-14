@@ -56,7 +56,11 @@ if (cookieTrigger) {
   document.body.append(dialog);
   cookieTrigger.addEventListener("click", () => dialog.showModal());
   dialog.addEventListener("close", () => {
-    if (dialog.returnValue === "clear") document.cookie = "faloup_market=; Path=/; Max-Age=0; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+    if (dialog.returnValue === "clear") {
+      for (const name of ["faloup_market", "site_market"]) {
+        document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax` + (location.protocol === "https:" ? "; Secure" : "");
+      }
+    }
     dialog.returnValue = "";
   });
 }

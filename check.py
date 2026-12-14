@@ -10,6 +10,8 @@ from build import DIST, INDEX_SITE, ORIGIN, MARKETS
 pages = {}
 errors = []
 for file in DIST.rglob("*.html"):
+    if "_cms" in file.relative_to(DIST).parts:
+        continue
     path = "/" + file.relative_to(DIST).as_posix().removesuffix("index.html")
     pages[path] = BeautifulSoup(file.read_text(), "html.parser")
 
@@ -28,7 +30,7 @@ for path, doc in pages.items():
         market = path.split("/")[1]
         if market not in MARKETS or doc.body.get("data-market") != market:
             errors.append(f"{path} is outside the supported markets")
-        region_link = doc.select_one(".market-switcher a")
+        region_link = doc.select_one("footer .market-switcher a")
         other = next(key for key in MARKETS if key != market)
         if region_link is None or region_link.get("href") != "/" + other + path[len(market) + 1:] + "?market=" + other:
             errors.append(f"{path} does not switch to its counterpart")
