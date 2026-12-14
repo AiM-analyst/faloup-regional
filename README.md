@@ -1,5 +1,7 @@
 # Faloup regional frontend
 
+[Abdullah IyandaOlohun Musa](https://github.com/AiM-analyst) contributed to the UK and EU website frontend, localisation and SEO. Faloup’s brand and original materials belong to their respective owners.
+
 A static rebuild of Faloup’s public site using its existing brand and presentation assets. The UK and EU versions use regional English copy and fixed interim equivalents in GBP and EUR. Update the source rates or exchange-rate snapshot in `pricing.py` when local prices are set. UK is the fallback market when a supported EU country is not detected and there is no saved preference.
 
 ## Develop
