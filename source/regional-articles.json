@@ -1,0 +1,134 @@
+{
+  "after-hours-ai-receptionist": {
+    "uk": {
+      "title": "How to set up a UK after-hours AI receptionist",
+      "summary": "Plan call transfers, callbacks and bank holiday hours before routing your UK business number to an AI receptionist.",
+      "sections": [
+        [
+          "Decide what happens when the office closes",
+          "An after-hours AI receptionist should offer the correct next step for each call. Start with three outcomes: answer a routine question, capture a callback request, or transfer an urgent call to the person designated to handle it. Give every outcome a named owner. If your business cannot reliably provide an overnight response, give callers a realistic callback window."
+        ],
+        [
+          "Test bank holiday hours and the duty rota",
+          "Set your opening hours in UK local time and enter bank holiday closures for the offices taking calls. A clinic with locations in England and Scotland may need two holiday schedules. Ring each test route just before closing and again just after. If the duty rota changes by week, give one person the job of checking the forwarding number before Friday."
+        ],
+        [
+          "Write a script for unanswered transfers",
+          "Test with the receiving phone turned off, a busy line and a caller who does not want to leave a number. Use a short prompt such as “I couldn’t reach the duty team. Would you like someone to call you back during opening hours?” Give staff the reason for the call and the expected callback time. Verify that the same callback does not create two tasks."
+        ],
+        [
+          "Pilot with a few low-risk calls",
+          "Before forwarding your main line, use a test number. Run scenarios for wrong numbers, incomplete messages and callers who ask for a person immediately. Review the next-day queue with the colleague who works it. Open the workflow to more calls once each test leaves the right person with a clear next step."
+        ]
+      ],
+      "sources": [
+        [
+          "Try a Faloup call workflow",
+          "/try-faloup/"
+        ],
+        [
+          "Compare call costs and transfers",
+          "/pricing/"
+        ]
+      ]
+    },
+    "eu": {
+      "title": "How to set up an after-hours AI receptionist in the EU",
+      "summary": "Plan after-hours call routing across European locations, time zones and support languages.",
+      "sections": [
+        [
+          "Decide what happens when the office closes",
+          "An after-hours AI receptionist should offer the correct next step for each call. Start with three outcomes: answer a routine question, capture a callback request, or transfer an urgent call to the person designated to handle it. Give every outcome a named owner. If your business cannot reliably provide an overnight response, give callers a realistic callback window."
+        ],
+        [
+          "Set hours and fallback languages by location",
+          "A business with a Dublin office and a Berlin office can publish separate opening hours and callbacks. Write the time zone beside each schedule and test the same clock time against both locations. Find out who can take a caller’s preferred language after hours. Where a transfer is unavailable, confirm which language the callback team can use."
+        ],
+        [
+          "Write a script for unanswered transfers",
+          "Test with the receiving phone turned off, a busy line and a caller who does not want to leave a number. Use a short prompt such as “I couldn’t reach the duty team. Would you like someone to call you back during opening hours?” Give staff the reason for the call and the expected callback time. Verify that the same callback does not create two tasks."
+        ],
+        [
+          "Pilot with a few low-risk calls",
+          "Before forwarding your main line, use a test number. Run scenarios for wrong numbers, incomplete messages and callers who ask for a person immediately. Review the next-day queue with the colleague who works it. Open the workflow to more calls once each test leaves the right person with a clear next step."
+        ]
+      ],
+      "sources": [
+        [
+          "Try a Faloup call workflow",
+          "/try-faloup/"
+        ],
+        [
+          "Compare call costs and transfers",
+          "/pricing/"
+        ]
+      ]
+    }
+  },
+  "voice-agent-call-cost-calculator": {
+    "uk": {
+      "title": "How to calculate AI phone call costs in GBP",
+      "summary": "Estimate AI voice costs for UK calls using billing intervals, transfers, monthly numbers and a worked example.",
+      "sections": [
+        [
+          "Estimate each call before adding up the month",
+          "Use a small sample of connected calls and list the length of each one. Divide each length by the billing interval and round up. For example, connected calls of 10, 35 and 65 seconds produce one, two and three pulses on a 30-second tariff. Multiply six pulses by the per-pulse voice rate. Apply this calculation to each call before aggregating, since rounding a monthly total can understate the bill."
+        ],
+        [
+          "Build a UK budget in pounds",
+          "Set up a GBP worksheet with columns for call time, number of pulses, transfer time and plan. Keep the monthly number fee and any applicable tax on separate rows. An illustrative rate of 4p per pulse makes six pulses 24p in voice usage before those other charges. Use your actual plan rate when forecasting."
+        ],
+        [
+          "Check the line items that change the result",
+          "Measure transfer frequency and how long each transferred call stays connected. Separate the recurring number charge from any voice, telephony or transfer usage. For a plan that grants usage credit, ask which lines the credit covers and what happens after it is used. Compare the same call sample across plans and show each line alongside the total."
+        ],
+        [
+          "Use a quiet week and a busy week",
+          "Compare a normal week with a week of high inbound demand, such as a promotion or seasonal booking window. Write down what changes, particularly call length and the proportion of callers who need a person. Check actual charges after the first few days of the pilot and replace estimate assumptions that no longer fit."
+        ]
+      ],
+      "sources": [
+        [
+          "Use Faloup’s local pricing calculator",
+          "/pricing/"
+        ],
+        [
+          "Explore Faloup example workflows",
+          "/industry/"
+        ]
+      ]
+    },
+    "eu": {
+      "title": "How to calculate AI phone call costs in EUR",
+      "summary": "Budget AI call costs across European markets with a worked euro example, per-call billing intervals and transfer fees.",
+      "sections": [
+        [
+          "Estimate each call before adding up the month",
+          "Use a small sample of connected calls and list the length of each one. Divide each length by the billing interval and round up. For example, connected calls of 10, 35 and 65 seconds produce one, two and three pulses on a 30-second tariff. Multiply six pulses by the per-pulse voice rate. Apply this calculation to each call before aggregating, since rounding a monthly total can understate the bill."
+        ],
+        [
+          "Budget in euros and separate each market",
+          "Start with EUR as your reporting currency. If you buy phone numbers or telephony in several countries, record each local charge and the rate used to convert it. An illustrative rate of €0.05 per pulse makes six pulses €0.30 in voice usage. Show any local number fees and taxes separately so procurement can trace the difference between markets."
+        ],
+        [
+          "Check the line items that change the result",
+          "Measure transfer frequency and how long each transferred call stays connected. Separate the recurring number charge from any voice, telephony or transfer usage. For a plan that grants usage credit, ask which lines the credit covers and what happens after it is used. Compare the same call sample across plans and show each line alongside the total."
+        ],
+        [
+          "Use a quiet week and a busy week",
+          "Compare a normal week with a week of high inbound demand, such as a promotion or seasonal booking window. Write down what changes, particularly call length and the proportion of callers who need a person. Check actual charges after the first few days of the pilot and replace estimate assumptions that no longer fit."
+        ]
+      ],
+      "sources": [
+        [
+          "Use Faloup’s local pricing calculator",
+          "/pricing/"
+        ],
+        [
+          "Explore Faloup example workflows",
+          "/industry/"
+        ]
+      ]
+    }
+  }
+}

@@ -21,6 +21,7 @@ INDEX_SITE = os.getenv("INDEX_SITE", "0") == "1"
 MARKETS = json.loads((ROOT / "market.json").read_text())
 DEFAULT_MARKET = "uk"
 ARTICLES = json.loads((SOURCE / "articles.json").read_text())
+NEW_ARTICLES = json.loads((SOURCE / "regional-articles.json").read_text())
 LEGAL = {"/privacy", "/terms", "/cookies", "/refunds", "/telecom-compliance", "/delivery"}
 LIVE = "https://faloup.com"
 UI_ASSETS = {
@@ -107,17 +108,22 @@ def market_intro(path, region):
     return ""
 
 
-def guide_index():
+def articles_for(region):
+    return {**ARTICLES, **{slug: variants[region] for slug, variants in NEW_ARTICLES.items()}}
+
+
+def guide_index(region):
     content = '<div class="market-choices">'
-    for slug, article in ARTICLES.items():
+    for slug, article in articles_for(region).items():
         content += (f'<article><h2>{anchor(article["title"], "/guides/" + slug + "/", "market-article-link")}</h2>'
                     f'<p>{escape(article["summary"])}</p></article>')
     return render_block("Guides for business calls", "Work through call routing, pricing and hand-offs before a demo.", content + "</div>")
 
 
-def guide_article(slug):
-    article = ARTICLES[slug]
-    content = '<div class="market-read"><p class="market-note">Faloup editorial team</p>'
+def guide_article(slug, region):
+    article = articles_for(region)[slug]
+    published = ' · <time datetime="2026-12-14">14 December 2026</time>' if slug in NEW_ARTICLES else ''
+    content = f'<div class="market-read"><p class="market-note">Faloup editorial team{published}</p>'
     for heading, paragraph in article["sections"]:
         content += f"<h2>{escape(heading)}</h2><p>{escape(paragraph)}</p>"
     content += "<h2>References</h2><ul>"
@@ -175,9 +181,18 @@ def apply_metadata(doc, path, region, title, description):
          "description": description, "inLanguage": MARKETS[region]["lang"]},
     ]
     if path.startswith("/guides/"):
-        graph.append({"@type": "Article", "headline": title.removesuffix(" | Faloup"), "description": description,
+        og_type = doc.select_one('meta[property="og:type"]')
+        if og_type is None:
+            og_type = doc.new_tag("meta", attrs={"property": "og:type"})
+            doc.head.append(og_type)
+        og_type["content"] = "article"
+        graph.append({"@type": "BlogPosting", "headline": title.removesuffix(" | Faloup"), "description": description,
                       "mainEntityOfPage": canonical, "image": ORIGIN + "/social-card.png",
-                      "author": {"@id": ORIGIN + "/#organization"}, "publisher": {"@id": ORIGIN + "/#organization"}})
+                      "inLanguage": MARKETS[region]["lang"],
+                      "author": {"@type": "Organization", "name": "Faloup editorial team"},
+                      "publisher": {"@id": ORIGIN + "/#organization"}})
+        if path.rsplit("/", 1)[-1] in NEW_ARTICLES:
+            graph[-1]["datePublished"] = "2026-12-14"
     if path not in {"/", "/404"}:
         crumbs = [{"name": "Home", "item": ORIGIN + path_for("/", region)}]
         if path.startswith("/industry/") or path.startswith("/guides/"):
@@ -206,16 +221,18 @@ def build_page(raw, path, region, valid):
         main.clear()
         main.append(parse(markup))
     elif path == "/guides":
-        title = "Guides for business calls | Faloup"
-        description = "Work through call routing, voice agent pricing and human hand-offs before a Faloup demo."
+        title = f"AI voice agent guides for {market['label']} businesses | Faloup"
+        description = ("Read how to plan inbound calls, test a transfer and compare voice agent costs in pounds."
+                       if region == "uk" else "Read how to plan multilingual calls, route enquiries by market and compare costs in euros.")
         main.clear()
-        main.append(parse(guide_index()))
+        main.append(parse(guide_index(region)))
     elif path.startswith("/guides/"):
         slug = path.rsplit("/", 1)[-1]
-        title = ARTICLES[slug]["title"] + " | Faloup"
-        description = ARTICLES[slug]["summary"]
+        article = articles_for(region)[slug]
+        title = article["title"] + " | Faloup"
+        description = article["summary"]
         main.clear()
-        main.append(parse(guide_article(slug)))
+        main.append(parse(guide_article(slug, region)))
     elif path == "/404":
         title = "Page not found | Faloup"
         description = "Find your way back to Faloup."
@@ -331,7 +348,7 @@ def run():
              for f in (SOURCE / "pages").glob("*.html")}
     pages["/pricing"] = pages.pop("/in/pricing")
     pages["/guides"] = pages["/industry"]
-    pages.update({"/guides/" + slug: pages["/industry"] for slug in ARTICLES})
+    pages.update({"/guides/" + slug: pages["/industry"] for slug in articles_for(DEFAULT_MARKET)})
     pathnames = sorted(pages)
     (ROOT / "regional-paths.json").write_text(json.dumps(pathnames, indent=2) + "\n")
     route_paths = ["/" if path == "/" else path + suffix for path in pathnames for suffix in ("", "/")]
