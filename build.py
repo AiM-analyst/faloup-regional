@@ -109,7 +109,33 @@ def market_intro(path, region):
 
 
 def articles_for(region):
-    return {**ARTICLES, **{slug: variants[region] for slug, variants in NEW_ARTICLES.items()}}
+    legacy = {
+        slug: {**article, "title": f"{article['title']} ({MARKETS[region]['label']})"}
+        for slug, article in ARTICLES.items()
+    }
+    if region == "uk":
+        legacy["eu-multilingual-call-handoffs"].update(
+            title="Planning multilingual call hand-offs for UK teams",
+            summary="Match callers to the right support language and set a UK-time callback window when a transfer is unavailable.",
+            sections=[
+                ["Ask how the caller wants to continue", "Give callers a clear way to request a language or ask for a person. Work with your support team to list the languages available in each shift, including weekends and bank holidays."],
+                ["Pass the next step to the right colleague", "Tell the receiving adviser the preferred language, reason for calling and any callback window already agreed. Use UK local time when offering a callback from the UK team."],
+                ["Test before forwarding your main number", "Try a mid-call language change, a busy queue and a caller who declines a callback. Have the receiving team confirm it can use the hand-off summary without asking the caller to start again."],
+            ],
+            sources=[["Faloup’s guided call examples", "/try-faloup/"]],
+        )
+    else:
+        legacy["uk-business-phone-routing"].update(
+            title="How to route incoming business calls across EU markets",
+            summary="Map your regional business lines, local support hours and the moment each caller should reach a colleague.",
+            sections=[
+                ["List the inbound number for each market", "Record which local number callers dial, the current destination, who can change it and the languages the receiving team covers. Ask your telecoms provider whether each line can forward or move to a new service."],
+                ["Route calls to a team with the right coverage", "Decide where new enquiries, service requests and urgent calls land. Set the receiving team’s time zone and confirm what a caller hears when the office is closed."],
+                ["Try the transfer with the receiving team", "Place a test call from outside the company. Explain a fictional support issue, ask for a person and repeat the test when the target is busy. Verify that the message reaches the intended team with the caller’s preferred language and local callback window."],
+            ],
+            sources=[["Faloup’s guided call examples", "/try-faloup/"]],
+        )
+    return {**legacy, **{slug: variants[region] for slug, variants in NEW_ARTICLES.items()}}
 
 
 def guide_index(region):
@@ -239,6 +265,9 @@ def build_page(raw, path, region, valid):
         main.clear()
         main.append(parse(render_block("Page not found", "Check the address or return to the Faloup homepage.", anchor("Go to Faloup", "/"))))
     elif path == "/book-demo":
+        title = f"Book an AI Voice Agent Demo for {market['label']} Teams | Faloup"
+        description = ("See how Faloup handles calls, appointment enquiries and transfers for your UK team."
+                       if region == "uk" else "See how Faloup handles calls and routes enquiries across your EU markets and support languages.")
         form = main.select_one(".booking-details")
         if form:
             handoff = (f'<div class="market-handoff"><h2>Choose a demo time</h2>'
@@ -284,7 +313,7 @@ def build_page(raw, path, region, valid):
                 lead = main.select_one(".call-hero h2") or lead
             lead.insert_after(parse(f'<p class="market-intro">{escape(intro)}</p>'))
         title = title.removesuffix(" | Faloup") + f" ({market['label']}) | Faloup"
-        description = intro + " " + description.split(". ")[0].rstrip(".") + "."
+        description = "Faloup AI voice agents. " + intro
 
     main["tabindex"] = "-1"
     if region in {"uk", "eu"} and path not in LEGAL and not path.startswith("/guides"):
