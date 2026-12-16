@@ -7,7 +7,7 @@
   --focus: #1b7f77; --success: #1e6350; --success-bg: #ecf8f2; --error: #922c37; --error-bg: #fff0f1;
   --shadow: 0 12px 32px #192d3510; --font: system-ui, -apple-system, sans-serif;
 }
-body[data-brand="faloup"] { --accent: #354616; --accent-hover: #29370f; --tint: #edf4dc; --focus: #536f25; --paper: #f5f7ef; }
+body[data-brand="answer-fern"] { --accent: #183c30; --accent-hover: #102c23; --tint: #dde8db; --focus: #376d56; --paper: #faf6ed; }
 body[data-brand="inthora"] { --accent: #275746; --accent-hover: #1e4436; --tint: #e8f1eb; --focus: #376d56; --paper: #f4f7f5; }
 body[data-brand="uccaara"] { --accent: #4236a4; --accent-hover: #322880; --tint: #eeebfd; --focus: #5c4ec8; --paper: #f6f5fb; }
 *,*::before,*::after { box-sizing: border-box; }
@@ -28,7 +28,7 @@ a { color: var(--accent); text-underline-offset: .22em; }
 .brand { display: inline-flex; align-items: center; gap: .45rem; flex: none; text-decoration: none; color: var(--ink); min-height: 2.75rem; }
 .brand-logo { display: block; width: auto; max-width: 9.2rem; height: 2rem; object-fit: contain; }
 .brand-word { display: none; }
-body[data-brand="faloup"] .brand-word { display: block; font-size: 1.31rem; font-weight: 760; letter-spacing: -.065em; }
+body[data-brand="answer-fern"] .brand-word { display: block; font: 700 1.25rem/1.1 Georgia, serif; letter-spacing: -.045em; }
 body[data-brand="inthora"] .brand-logo { width: 1.95rem; }
 body[data-brand="inthora"] .brand-word { display: block; font-size: 1.28rem; font-weight: 650; letter-spacing: -.055em; text-transform: lowercase; }
 .mast-divider { height: 1.5rem; border-left: 1px solid var(--line); }

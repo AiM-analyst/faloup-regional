@@ -139,6 +139,7 @@ all(".trial-sample").forEach((sample) => {
   for (const event of ["timeupdate", "play", "pause", "ended", "loadedmetadata"]) {
     audio.addEventListener(event, updateAudio);
   }
+  if (Number.isFinite(audio.duration)) updateAudio();
   play.onclick = () => {
     seekVersion += 1;
     if (audio.paused) start();

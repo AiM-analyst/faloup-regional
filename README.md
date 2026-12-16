@@ -1,8 +1,8 @@
-# Faloup regional frontend
+# Answer Fern regional frontend
 
-[Abdullah IyandaOlohun Musa](https://github.com/AiM-analyst) contributed to the UK and EU website frontend, localisation and SEO. Faloup’s brand and original materials belong to their respective owners.
+[Abdullah IyandaOlohun Musa](https://github.com/AiM-analyst) contributed to the UK and EU website frontend, localisation and SEO. Answer Fern is a product of ICT London.
 
-A static rebuild of Faloup’s public site using its existing brand and presentation assets. The UK and EU versions use regional English copy and fixed interim equivalents in GBP and EUR. Update the source rates or exchange-rate snapshot in `pricing.py` when local prices are set. UK is the fallback market when a supported EU country is not detected and there is no saved preference.
+A static Answer Fern site for UK and EU visitors. The regional versions use local English copy and fixed interim equivalents in GBP and EUR. Update the source rates or exchange-rate snapshot in `pricing.py` when local prices are set. UK is the fallback market when a supported EU country is not detected and there is no saved preference.
 
 ## Develop
 
@@ -16,15 +16,15 @@ python3 -m venv .venv
 .venv/bin/python -m http.server 8197 -d dist
 ```
 
-The static preview exposes /uk/ and /eu/ directly. On Cloudflare, unprefixed pages and former India URLs redirect to the selected market. A saved choice takes priority over the Cloudflare country signal. The visible UK and EU links switch to the counterpart page and save the market through the edge, including with JavaScript disabled. Policy links resolve within the active market. Booking and microphone-based voice trials link to Faloup’s live flow. Guided practice and recorded examples run locally in the browser.
+The static preview exposes /uk/ and /eu/ directly. On Cloudflare, unprefixed pages and former India URLs redirect to the selected market. A saved choice takes priority over the Cloudflare country signal. There is no footer region switcher; the active market is selected by the regional URL or Cloudflare country signal. Policy links resolve within the active market. Booking and microphone-based voice trials retain their existing service hand-offs. Guided practice and recorded examples run locally in the browser.
 
 ## Deploy to Cloudflare Pages
 
-The Cloudflare project uses direct uploads. After building and checking the frontend, run `python3 package_pages.py /path/to/faloup-pages.zip`, then upload the ZIP to the Pages project. The ZIP includes the edge code for region detection.
+The Cloudflare project uses direct uploads. After building and checking the frontend, run `python3 package_pages.py /path/to/answerfern-pages.zip`, then upload the ZIP to the Pages project. The ZIP includes the edge code for region detection.
 
 For a separate Git-connected Pages project, use production branch `main`, no framework preset, repository root, and output directory `dist`. Build with `python3 -m pip install -r requirements.txt && python3 build.py && python3 check.py`.
 
-The default Pages build sets `noindex` while the existing Faloup site is live. When this build becomes the canonical production site, set `SITE_ORIGIN` to its HTTPS origin and `INDEX_SITE=1`. Rebuild and verify the new sitemap, alternate tags and canonicals before submitting the sitemap. If the production host will be `faloup.com`, update the booking and voice links in `build.py` to point to their live service or restore their integration before moving that hostname. The current booking and live voice hand-offs depend on Faloup’s existing site.
+The default Pages build sets `noindex` while the existing production site is live. When this build becomes the canonical Answer Fern site, set `SITE_ORIGIN` to its HTTPS origin and `INDEX_SITE=1`. Rebuild and verify the new sitemap, alternate tags and canonicals before submitting the sitemap. If the production host is `answerfern.com`, update the booking and voice links in `build.py` to point to the production service before moving the hostname. The current booking and live voice hand-offs depend on the existing service endpoints.
 
 The geography mapping is in `market.mjs`, the interim conversion is in `pricing.py`, and the regional pricing presentation is in `build.py`. Original public HTML snapshots and self-hosted assets are in `source/`. The shared guides live in `source/articles.json`.
 
@@ -45,7 +45,7 @@ Set `ELEVENLABS_API_KEY` in the environment or the ignored local `.env` file. Re
 
 ## Regional routing and editor
 
-The homepage uses Cloudflare's country lookup, with a UK fallback. Direct `/uk/` and `/eu/` links keep their region. The footer links can save a preferred region for future homepage visits.
+The homepage uses Cloudflare's country lookup, with a UK fallback. Direct `/uk/` and `/eu/` links keep their region. The footer has no region selector; regional navigation is handled by the URL and edge country detection.
 
 Editors use `/admin/` to edit existing page copy and search metadata, create both regional versions of a blog post, and save drafts or publish. Published content is rendered on the site without a Git push. New articles appear in the regional blog indexes and XML sitemap. The database retains edits when a new frontend build is deployed.
 

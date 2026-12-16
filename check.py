@@ -30,10 +30,6 @@ for path, doc in pages.items():
         market = path.split("/")[1]
         if market not in MARKETS or doc.body.get("data-market") != market:
             errors.append(f"{path} is outside the supported markets")
-        region_link = doc.select_one("footer .market-switcher a")
-        other = next(key for key in MARKETS if key != market)
-        if region_link is None or region_link.get("href") != "/" + other + path[len(market) + 1:] + "?market=" + other:
-            errors.append(f"{path} does not switch to its counterpart")
     for url in alts.values():
         target = urlsplit(url).path
         siblings = {tag["hreflang"]: tag["href"] for tag in pages[target].select('link[rel="alternate"][hreflang]')} if target in pages else {}

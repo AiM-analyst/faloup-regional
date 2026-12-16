@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BRAND_LOGOS = {
-    'Faloup': '/assets/faloup-icon-CevR5407.svg',
+    'Answer Fern': '/assets/answer-fern-icon.png',
     'Inthora': '/assets/brand-icon.png',
     'Uccaara': '/assets/logo-dark.png',
 }
@@ -93,7 +93,7 @@ def prepare(folder, brand, blog, worker_suffix=None):
     for asset in ('editor.css', 'editor.js'):
         shutil.copyfile(HERE / asset, asset_folder / asset)
     editor = (HERE / 'editor.html').read_text(encoding='utf-8')
-    for key, value in {'brand': brand, 'logo': BRAND_LOGOS[brand], 'theme': brand.lower()}.items():
+    for key, value in {'brand': brand, 'logo': BRAND_LOGOS[brand], 'theme': brand.lower().replace(' ', '-')}.items():
         editor = editor.replace('{{' + key + '}}', escape(value, quote=True))
     (asset_folder / 'editor.html').write_text(editor, encoding='utf-8')
     for market in ('uk', 'eu'):
