@@ -6,7 +6,7 @@ Answer Fern is a product of **[full legal entity name]**, registered at **[UK ad
 
 ## Information we use
 
-When you visit this website, request a demo or contact us, we may receive your name, work contact details, organisation, message and technical information about your visit. If you try a browser voice demo, the service may process microphone audio and a transcript **[confirm actual providers, whether audio is stored, and the exact notice shown before capture]**.
+When you visit this website, request a call or contact us, we may receive your name, work contact details, organisation, message and technical information about your visit. If an interactive browser voice trial is offered and you use it, the service may process microphone audio and a transcript **[confirm actual providers, whether audio is stored, and the exact notice shown before capture]**.
 
 When a business customer configures Answer Fern to handle calls, the service may process caller numbers, names, call content, recordings, transcripts, appointment details and handover notes, depending on that customer's settings. The business customer normally determines why those calls are handled; **[confirm controller/processor roles and refer to the customer data processing agreement]**. The customer's own notice should explain its use of Answer Fern to callers.
 
@@ -14,7 +14,7 @@ When a business customer configures Answer Fern to handle calls, the service may
 
 | Activity | Purpose | UK GDPR lawful basis to confirm |
 | --- | --- | --- |
-| Reply to enquiries and arrange demos | Respond to requests and prepare a possible service agreement | [contract steps or legitimate interests; confirm] |
+| Reply to enquiries and arrange calls | Respond to requests and prepare a possible service agreement | [contract steps or legitimate interests; confirm] |
 | Provide a customer account and voice service | Deliver contracted features, support and security | [role and basis depend on the customer relationship; confirm] |
 | Measure website use | Understand and improve the site | [confirm tool, consent and lawful basis] |
 | Send marketing | Share product news when permitted | [confirm consent or other permitted basis and opt-out] |
@@ -25,7 +25,7 @@ We use **[list actual hosting, telephony, speech, AI, email, booking, analytics 
 
 ## How long we keep it
 
-Website enquiries: **[period]**. Demo audio and transcripts: **[period or no retention]**. Customer call records: **[default period and customer controls]**. Account and billing records: **[period]**. Explain backup deletion and any legal hold exceptions **[details]**.
+Website enquiries: **[period]**. Browser trial audio and transcripts, if offered: **[period or no retention]**. Customer call records: **[default period and customer controls]**. Account and billing records: **[period]**. Explain backup deletion and any legal hold exceptions **[details]**.
 
 ## Your choices and rights
 

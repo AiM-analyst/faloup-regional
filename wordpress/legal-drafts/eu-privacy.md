@@ -6,13 +6,13 @@ Answer Fern is a product of **[full legal entity name and registration details]*
 
 ## Data and purposes
 
-For website and demo enquiries we may use your name, work contact details, organisation, message and basic technical usage data to reply and arrange a demonstration. A browser voice demo may process microphone audio and a transcript **[confirm providers, retention and the notice displayed before use]**.
+For website and call enquiries we may use your name, work contact details, organisation, message and basic technical usage data to reply and arrange a call. If an interactive browser voice trial is offered and you use it, the service may process microphone audio and a transcript **[confirm providers, retention and the notice displayed before use]**.
 
 For customer call handling, the service may process caller contact details, call content, recordings, transcripts, bookings and handover notes according to the customer's configuration. The business customer normally decides the purpose of its calls; **[confirm GDPR controller/processor roles and the data processing agreement]**. That customer should give callers its own privacy information.
 
 | Processing | Legal basis to confirm before publication |
 | --- | --- |
-| Replying to enquiries and arranging a demo | [pre-contract steps or legitimate interests] |
+| Replying to enquiries and arranging a call | [pre-contract steps or legitimate interests] |
 | Providing the service, support and security | [customer role and applicable basis] |
 | Analytics | [consent and applicable national cookie rules] |
 | Marketing | [consent or permitted national-law basis, with opt-out] |
@@ -23,7 +23,7 @@ For customer call handling, the service may process caller contact details, call
 
 ## Retention
 
-Enquiries: **[period]**. Browser demo audio/transcripts: **[period or no retention]**. Customer call data: **[default period and customer controls]**. Account/billing data: **[period]**. Explain deletion from backups **[details]**.
+Enquiries: **[period]**. Browser trial audio/transcripts, if offered: **[period or no retention]**. Customer call data: **[default period and customer controls]**. Account/billing data: **[period]**. Explain deletion from backups **[details]**.
 
 ## Rights and complaints
 

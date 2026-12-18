@@ -6,7 +6,7 @@ Review these facts first:
 
 1. Full legal name, registration number, registered address, and contact details of the entity operating Answer Fern.
 2. Whether that entity is established in the EU; whether an EU representative or DPO is required.
-3. Actual website, demo, voice, telephony, email, analytics, AI and hosting vendors; where each processes data.
+3. Actual website, call-request, voice, telephony, email, analytics, AI and hosting vendors; where each processes data.
 4. Whether calls are recorded, transcribed, used for model training, or retained; default retention for each data type.
 5. Controller/processor roles for client calls and the applicable data processing agreement.
 6. Lawful bases for enquiries, service delivery, analytics and marketing; international transfer safeguards.
