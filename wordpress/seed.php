@@ -38,6 +38,7 @@ function af_icon($name) {
         'medical'=>'<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7Z"/>',
         'briefcase'=>'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
         'home'=>'<path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM9 21v-7h6v7"/>',
+        'hotel'=>'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M10 21v-6h4v6"/>',
     ];
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$paths[$name].'</svg>';
 }
@@ -183,10 +184,11 @@ foreach ($pages as $page) {
       $class=$section['class'];
       if ($is_home) $class.=' fern-home-section fern-home-'.($index+1);
       if ($is_home && $index===4) {
-          $sector_slugs=['healthcare','professional-services','home-services'];
+          $sector_slugs=$region==='eu' ? ['travel-hospitality','professional-services','home-services'] : ['healthcare','professional-services','home-services'];
+          $sector_icons=$region==='eu' ? ['hotel','briefcase','home'] : ['medical','briefcase','home'];
           $sector_widgets=[af_block($blocks[0]),af_block($blocks[1])];
           for ($i=0;$i<3;$i++) {
-              $children=[af_html('<span class="fern-sector-icon">'.af_icon(['medical','briefcase','home'][$i]).'</span>'),af_block($blocks[2+$i*2]),af_block($blocks[3+$i*2]),af_button('Explore this industry',home_url('/'.$region.'/industry/'.$sector_slugs[$i].'/'))];
+              $children=[af_html('<span class="fern-sector-icon">'.af_icon($sector_icons[$i]).'</span>'),af_block($blocks[2+$i*2]),af_block($blocks[3+$i*2]),af_button('Explore this industry',home_url('/'.$region.'/industry/'.$sector_slugs[$i].'/'))];
               $sector_widgets[]=af_container($children,'fern-sector-teaser',false);
           }
           $sector_widgets[]=af_button('Explore all industries',home_url('/'.$region.'/industry/'));
@@ -212,7 +214,7 @@ foreach ($pages as $page) {
         $region=trim($page['path'],'/');
         $containers[]=af_container([af_heading('Never leave a caller waiting.','h2'),af_text('Let Fern answer, clarify and hand over the next step while your team stays focused.'),af_button('Book a call',home_url('/'.$region.'/book-call/'))],'fern-final-cta');
     }
-    af_page($page['path'],af_copy($page['title']),$containers,af_copy($page['description']),$is_home ? 16 : 15);
+    af_page($page['path'],af_copy($page['title']),$containers,af_copy($page['description']),$is_home ? ($page['path']==='/eu/' ? 17 : 16) : 15);
 }
 flush_rewrite_rules();
 WP_CLI::success('Regional pages and Elementor templates created.');
