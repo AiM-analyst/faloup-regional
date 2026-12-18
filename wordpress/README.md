@@ -1,6 +1,6 @@
 # Answer Fern WordPress
 
-The local installation runs WordPress, Elementor and MariaDB in Docker. The UK and EU pages share a theme and have independently editable content. Header and footer designs are saved as Elementor templates under Templates. Page content is edited under Pages → Edit with Elementor.
+The local installation runs WordPress, Elementor and MariaDB in Docker. The UK and EU pages share a responsive theme and have independently editable content. Header and footer designs are saved as Elementor templates under Templates. Page content is edited under Pages → Edit with Elementor. The hero image, headings, copy and actions are separate widgets. The illustrative conversation and workflow panels are Elementor HTML widgets, so their text and markup can be edited in the visual builder's HTML panel.
 
 ## Local setup
 
@@ -14,7 +14,7 @@ For a fresh installation run the following commands using the same Compose prefi
 4. `wp rewrite structure '/%postname%/'`
 5. `wp eval-file /seed.php`
 
-The importer preserves existing Elementor page content. The class migration is only needed for installations created with the initial import.
+The importer upgrades pages and templates created by earlier seed versions through version 5 once. It preserves subsequent Elementor edits. The class migration is only needed for installations created with the initial import.
 
 ## Production
 
@@ -22,4 +22,4 @@ Use PHP and MariaDB capable WordPress hosting. Install Elementor, copy the theme
 
 The existing Cloudflare Pages project serves the static version. WordPress requires a PHP origin. Cloudflare can proxy that origin once the domain and hosting are configured. Test regional routing, editor access and the demo booking integration on the production hostname before switching DNS.
 
-Review the imported policy text, pricing and product claims before publication. The booking links inherited from the static site require a working Answer Fern booking destination. The local sign-in link opens WordPress login.
+The local booking button currently opens an email to info@ictlondon.co.uk. Connect an approved booking service before describing it as a calendar. The local sign-in link opens WordPress login for editors. Review the imported policy text, pricing and product claims before publication; some inherited legal pages still contain India-specific company and jurisdiction wording and must be approved for UK and EU use.

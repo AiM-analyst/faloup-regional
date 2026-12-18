@@ -12,7 +12,16 @@ add_action('template_redirect', function () {
 });
 add_filter('use_block_editor_for_post', '__return_false');
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '1.0');
+    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.4');
+    wp_register_script('fern-menu', false, [], '2.0', true);
+    wp_enqueue_script('fern-menu');
+    wp_add_inline_script('fern-menu', "document.addEventListener('click',function(event){var button=event.target.closest('.fern-menu-button');if(!button)return;var header=button.closest('.fern-header');var open=header.classList.toggle('fern-menu-open');button.setAttribute('aria-expanded',open?'true':'false');button.setAttribute('aria-label',open?'Close navigation':'Open navigation');});");
+});
+add_filter('elementor/image_size/get_attachment_image_html', function ($html) {
+    if (str_contains($html, 'answer-fern-hero.webp')) {
+        $html = str_replace('loading="lazy"', 'loading="eager" fetchpriority="high"', $html);
+    }
+    return $html;
 });
 add_action('wp_head', function () {
     if (is_page()) {
