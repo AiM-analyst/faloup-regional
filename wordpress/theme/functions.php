@@ -33,8 +33,8 @@ add_filter('language_attributes', function ($attributes) {
     return preg_replace('/lang="[^"]+"/', 'lang="'.$language.'"', $attributes);
 });
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.9.4');
-    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '2.9.4', true);
+    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.9.5');
+    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '2.9.5', true);
 });
 add_action('wp_head', function () {
     echo '<link rel="icon" type="image/svg+xml" href="'.esc_url(get_stylesheet_directory_uri().'/fern-favicon.svg').'">';

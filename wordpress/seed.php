@@ -177,12 +177,20 @@ foreach ($pages as $page) {
       if ($is_home && $index===3) {
           $widgets=[af_heading('A handover your team can use.','h2'),af_text('The caller’s request, confirmed details and next step arrive together.'),af_block($blocks[2]),af_html(af_handover_note($region),'fern-example-widget'),af_button('Explore handover',home_url('/'.$region.'/handover/'))];
       }
+      if (str_contains($page['path'],'/features/') && $index===2) {
+          $widgets=[af_heading('See how a call moves forward.','h2'),af_text('Two everyday calls, each with a clear answer and a next step.'),af_html(af_scenarios($region),'fern-scenario-widget')];
+      }
+      if (str_contains($page['path'],'/features/') && $index===3) {
+          $widgets=[af_heading('A handover your team can use.','h2'),af_text('The details arrive together so the next person can act.'),af_html(af_handover_note($region),'fern-example-widget')];
+      }
       if (str_contains($page['path'],'/try-fern/') && str_starts_with($blocks[0]['text'] ?? '', 'A follow-up visit')) {
           $file=$region==='eu' ? 'booking-eu.mp3' : 'booking-uk.mp3';
           $widgets[]=af_html('<div class="fern-sample-player"><span>Recorded '.strtoupper($region).' example</span><h3>Listen to the booking call</h3><audio controls preload="none" src="'.esc_url(get_stylesheet_directory_uri().'/assets/'.$file).'">Your browser does not support audio playback.</audio><p>For a call using your own greeting and rules, book a call with our team.</p></div>','fern-sample-widget');
       }
       $class=$section['class'];
       if ($is_home) $class.=' fern-home-section fern-home-'.($index+1);
+      if (str_contains($page['path'],'/features/') && $index===2) $class.=' fern-feature-scenarios';
+      if (str_contains($page['path'],'/features/') && $index===3) $class.=' fern-feature-handover';
       if ($is_home && $index===4) {
           $sector_slugs=$region==='eu' ? ['travel-hospitality','professional-services','home-services'] : ['healthcare','professional-services','home-services'];
           $sector_icons=$region==='eu' ? ['hotel','briefcase','home'] : ['medical','briefcase','home'];
@@ -214,7 +222,8 @@ foreach ($pages as $page) {
         $region=trim($page['path'],'/');
         $containers[]=af_container([af_heading('Never leave a caller waiting.','h2'),af_text('Let Fern answer, clarify and hand over the next step while your team stays focused.'),af_button('Book a call',home_url('/'.$region.'/book-call/'))],'fern-final-cta');
     }
-    af_page($page['path'],af_copy($page['title']),$containers,af_copy($page['description']),$is_home ? ($page['path']==='/eu/' ? 17 : 16) : 15);
+    $seed_version = $is_home ? ($page['path']==='/eu/' ? 17 : 16) : (str_contains($page['path'],'/features/') ? 16 : 15);
+    af_page($page['path'],af_copy($page['title']),$containers,af_copy($page['description']),$seed_version);
 }
 flush_rewrite_rules();
 WP_CLI::success('Regional pages and Elementor templates created.');
