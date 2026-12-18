@@ -139,6 +139,10 @@ def main():
     (output / "index.html").write_text('<meta http-equiv="refresh" content="0;url=/uk/"><a href="/uk/">View Answer Fern</a>')
     (output / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     (output / "_headers").write_text("/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n")
+    (output / "_redirects").write_text(
+        "/uk/sign-in/ https://app.answerfern.com/ 302\n"
+        "/eu/sign-in/ https://app.answerfern.com/ 302\n"
+    )
     print(f"Exported {len(pages)} regional pages and {len(seen)} assets to {output}")
 
 

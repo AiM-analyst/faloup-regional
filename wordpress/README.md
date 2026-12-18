@@ -34,7 +34,7 @@ The same settings page accepts a Cloudflare Turnstile site key and secret key. O
 
 The root `/` route uses Cloudflare's `CF-IPCountry` header to send EU visitors to `/eu/` and others to `/uk/`. Direct regional URLs remain available for search engines and review. To test without changing your IP location, use `/?region=eu` or `/?region=uk`; changing a laptop's language or region setting does not change the IP country reported by Cloudflare.
 
-The public navigation's **Sign in** opens a branded WordPress editor login page. It is for content editors; there is no Answer Fern customer portal connected to this WordPress site.
+The public navigation's **Sign in** opens `https://app.answerfern.com/`. The app subdomain and its service must be provisioned separately. WordPress editors use the host's private `/wp-admin/` login, and legacy `/uk/sign-in/` and `/eu/sign-in/` URLs redirect to the app.
 
 Headings, copy, pictures and buttons are editable as Elementor widgets; the header and footer are Elementor templates. The recorded player and workflow are Elementor HTML widgets, so their wording and markup are editable inside WordPress but require using the HTML panel. The favicon, motion styling, and underlying form behavior are theme files and require a theme update rather than a visual Elementor edit.
 

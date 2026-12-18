@@ -69,7 +69,7 @@ function af_page($path, $title, $elements, $description='') {
 }
 foreach (['uk','eu'] as $region) {
     $base = home_url('/'.$region.'/');
-    $links = ['Home'=>$base,'Features'=>$base.'features/','Industries'=>$base.'industry/','Pricing'=>$base.'pricing/','Guides'=>$base.'guides/','Sign in'=>$base.'sign-in/','Book a call'=>$base.'book-call/'];
+    $links = ['Home'=>$base,'Features'=>$base.'features/','Industries'=>$base.'industry/','Pricing'=>$base.'pricing/','Guides'=>$base.'guides/','Sign in'=>fern_app_url(),'Book a call'=>$base.'book-call/'];
     $navlinks=[];
     foreach (array_slice($links,0,6,true) as $label=>$url) $navlinks[] = af_button($label,$url,'fern-nav-link');
     $nav = [af_logo($base), af_container($navlinks,'fern-nav',false), af_button('Book a call',$links['Book a call'],'fern-header-cta'), af_html('<button class="fern-menu-button" type="button" aria-expanded="false" aria-label="Open navigation">Menu <span aria-hidden="true">☰</span></button>','fern-menu-widget')];
@@ -80,22 +80,24 @@ foreach (['uk','eu'] as $region) {
     $footer[]=af_text('© 2026 Answer Fern, a product of ICT London.','fern-copyright');
     foreach (['Privacy'=>'privacy','Terms'=>'terms','Cookies'=>'cookies'] as $label=>$slug) $footer[]=af_button($label,$base.$slug.'/','fern-policy');
     foreach (['header'=>$nav,'footer'=>$footer] as $kind=>$widgets) {
+        $version = $kind === 'header' ? 16 : 15;
         $existing = get_page_by_path('fern-'.$kind.'-'.$region, OBJECT, 'elementor_library');
         if ($existing) {
-            if ((int)get_post_meta($existing->ID,'_answerfern_seed_version',true) < 15) {
+            if ((int)get_post_meta($existing->ID,'_answerfern_seed_version',true) < $version) {
                 af_save($existing->ID,[af_container($widgets,'fern-'.$kind)]);
-                update_post_meta($existing->ID,'_answerfern_seed_version',15);
+                update_post_meta($existing->ID,'_answerfern_seed_version',$version);
             }
             continue;
         }
         $id=wp_insert_post(['post_type'=>'elementor_library','post_status'=>'publish','post_title'=>'Answer Fern '.ucfirst($kind).' '.$region,'post_name'=>'fern-'.$kind.'-'.$region]);
         af_save($id,[af_container($widgets,'fern-'.$kind)]);
         update_post_meta($id,'_elementor_template_type','section');
-        update_post_meta($id,'_answerfern_seed_version',15);
+        update_post_meta($id,'_answerfern_seed_version',$version);
     }
     af_page($region.'/conversation','Conversation',[af_container([af_widget('heading',['title'=>'One natural chat. Zero missed details.','header_size'=>'h1']),af_widget('text-editor',['editor'=>'Fern confirms caller details and sends a clear summary to your team.'])],'fern-section')]);
     af_page($region.'/handover','Handover',[af_container([af_widget('heading',['title'=>'Clean handover. Clear reporting.','header_size'=>'h1']),af_widget('text-editor',['editor'=>'Pass caller context and next steps to your team.'])],'fern-section')]);
-    af_page($region.'/sign-in','Sign in',[af_container([af_heading('Sign in to Answer Fern','h1'),af_text('For the Answer Fern content team. Customer workspace access is arranged separately.')],'fern-page-intro'),af_container([af_widget('shortcode',['shortcode'=>'[fern_team_login]'])],'fern-page-section fern-login-section')],'Answer Fern content team sign in.');
+    $old_signin = get_page_by_path($region.'/sign-in');
+    if ($old_signin && $old_signin->post_status === 'publish') wp_update_post(['ID'=>$old_signin->ID,'post_status'=>'draft']);
 }
 $content_file = is_file(__DIR__.'/content.json') ? __DIR__.'/content.json' : '/content.json';
 $pages=json_decode(file_get_contents($content_file),true);

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/booking.php';
+function fern_app_url() { return 'https://app.answerfern.com/'; }
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
@@ -8,6 +9,11 @@ add_action('template_redirect', function () {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
     if (in_array($path, ['/uk/book-demo/', '/eu/book-demo/'], true)) {
         wp_safe_redirect(home_url(str_replace('/book-demo/', '/book-call/', $path)), 301);
+        exit;
+    }
+    if (in_array(rtrim($path, '/'), ['/uk/sign-in', '/eu/sign-in'], true)) {
+        nocache_headers();
+        wp_redirect(fern_app_url(), 302);
         exit;
     }
     if (is_admin() || $path !== '/') return;
