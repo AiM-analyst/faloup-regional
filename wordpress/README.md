@@ -1,5 +1,7 @@
 # Answer Fern WordPress
 
+For a short hosting and import checklist, see [HANDOVER.md](HANDOVER.md).
+
 The local installation runs WordPress, Elementor and MariaDB in Docker. The UK and EU pages share a responsive theme and have independently editable content. Header and footer designs are saved as Elementor templates under Templates. Page content is edited under Pages → Edit with Elementor. The hero image, headings, copy and actions are separate widgets. The illustrative conversation and workflow panels are Elementor HTML widgets, so their text and markup can be edited in the visual builder's HTML panel.
 
 Editors can change a page's SEO title and meta description in its **Answer Fern search appearance** box in the WordPress page editor. WordPress supplies the canonical URL and XML sitemap; the theme pairs matching UK and EU pages with `en-GB` and `en` alternate links. The virtual `robots.txt` advertises the sitemap.

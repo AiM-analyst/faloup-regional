@@ -13,7 +13,6 @@ from bs4 import BeautifulSoup
 
 ORIGIN = "http://127.0.0.1:8765"
 LEGAL = {"privacy", "terms", "cookies", "delivery", "refunds", "telecom-compliance"}
-BANNER = "Review preview. Booking and sign-in become active on the WordPress staging site."
 
 
 def read(url):
@@ -54,11 +53,8 @@ def export_page(url, output, pending):
     robots = soup.new_tag("meta", attrs={"name": "robots", "content": "noindex,nofollow,noarchive"})
     soup.head.append(robots)
     style = soup.new_tag("style")
-    style.string = ".review-banner{padding:10px 20px;background:#fff4d6;color:#214038;text-align:center;font:600 13px system-ui,sans-serif}.review-note{padding:18px 22px;border:1px solid #b5d3c3;border-radius:12px;background:#f7f7ef;color:#214038}"
+    style.string = ".review-note{padding:18px 22px;border:1px solid #b5d3c3;border-radius:12px;background:#f7f7ef;color:#214038}"
     soup.head.append(style)
-    banner = soup.new_tag("div", attrs={"class": "review-banner", "role": "note"})
-    banner.string = BANNER
-    soup.body.insert(0, banner)
 
     leaf = path.rstrip("/").split("/")[-1]
     if leaf in LEGAL:

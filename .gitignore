@@ -4,4 +4,6 @@ dist/
 __pycache__/
 .env*
 .DS_Store
-wordpress/build/
+wordpress/build/*
+!wordpress/build/answerfern-theme.zip
+!wordpress/build/answerfern-import.zip
