@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: answerfern
+      MARIADB_USER: answerfern
+      MARIADB_PASSWORD: ${DB_PASSWORD:-answerfern-local-dev}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-answerfern-local-root-dev}
+    volumes:
+      - db:/var/lib/mysql
+  wordpress:
+    image: wordpress:php8.3-apache
+    ports:
+      - "127.0.0.1:8765:80"
+    environment: &wp_env
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: answerfern
+      WORDPRESS_DB_USER: answerfern
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-answerfern-local-dev}
+    volumes:
+      - wp:/var/www/html
+      - ./theme:/var/www/html/wp-content/themes/answerfern
+      - ./seed.php:/seed.php:ro
+      - ./migrate-classes.php:/migrate-classes.php:ro
+      - ./content.json:/content.json:ro
+      - ../source/public/assets:/var/www/html/wp-content/themes/answerfern/assets:ro
+  cli:
+    image: wordpress:cli-php8.3
+    user: "33:33"
+    environment: *wp_env
+    volumes:
+      - wp:/var/www/html
+      - ./theme:/var/www/html/wp-content/themes/answerfern
+      - ./seed.php:/seed.php:ro
+      - ./migrate-classes.php:/migrate-classes.php:ro
+      - ./content.json:/content.json:ro
+      - ../source/public/assets:/var/www/html/wp-content/themes/answerfern/assets:ro
+volumes:
+  db:
+  wp:
