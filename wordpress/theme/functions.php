@@ -18,10 +18,8 @@ add_filter('language_attributes', function ($attributes) {
     return preg_replace('/lang="[^"]+"/', 'lang="'.$language.'"', $attributes);
 });
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.5');
-    wp_register_script('fern-menu', false, [], '2.0', true);
-    wp_enqueue_script('fern-menu');
-    wp_add_inline_script('fern-menu', "document.addEventListener('click',function(event){var button=event.target.closest('.fern-menu-button');if(!button)return;var header=button.closest('.fern-header');var open=header.classList.toggle('fern-menu-open');button.setAttribute('aria-expanded',open?'true':'false');button.setAttribute('aria-label',open?'Close navigation':'Open navigation');});");
+    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.7');
+    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '2.7', true);
 });
 add_filter('elementor/image_size/get_attachment_image_html', function ($html) {
     if (str_contains($html, 'answer-fern-hero.webp')) {
@@ -58,6 +56,16 @@ add_action('add_meta_boxes_page', function () {
         echo '<p><label for="answerfern_seo_title">SEO title</label><br><input class="widefat" id="answerfern_seo_title" name="answerfern_seo_title" value="'.esc_attr($title).'" maxlength="70"></p>';
         echo '<p><label for="answerfern_description">Meta description</label><br><textarea class="widefat" id="answerfern_description" name="answerfern_description" rows="3" maxlength="160">'.esc_textarea($description).'</textarea></p>';
     }, 'page', 'normal', 'default');
+    add_meta_box('answerfern-rates', 'Answer Fern cost estimator rates', function ($post) {
+        if (!in_array(get_page_uri($post->ID), ['uk/pricing','eu/pricing'], true)) return;
+        wp_nonce_field('answerfern_save_rates', 'answerfern_rates_nonce');
+        $eu = get_page_uri($post->ID) === 'eu/pricing';
+        $pay = get_post_meta($post->ID, '_answerfern_pay_rate', true) ?: ($eu ? '0.025' : '0.021');
+        $starter = get_post_meta($post->ID, '_answerfern_starter_rate', true) ?: ($eu ? '0.017' : '0.015');
+        echo '<p>Enter the price per 30 seconds. Update the visible plan text in Elementor too.</p>';
+        echo '<p><label for="answerfern_pay_rate">Pay as you go</label><br><input type="number" step="0.001" min="0" max="10" id="answerfern_pay_rate" name="answerfern_pay_rate" value="'.esc_attr($pay).'"></p>';
+        echo '<p><label for="answerfern_starter_rate">Starter usage</label><br><input type="number" step="0.001" min="0" max="10" id="answerfern_starter_rate" name="answerfern_starter_rate" value="'.esc_attr($starter).'"></p>';
+    }, 'page', 'normal', 'default');
 });
 add_action('save_post_page', function ($post_id) {
     if (!isset($_POST['answerfern_seo_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['answerfern_seo_nonce'])), 'answerfern_save_seo')) return;
@@ -65,9 +73,23 @@ add_action('save_post_page', function ($post_id) {
     update_post_meta($post_id, '_answerfern_seo_title', sanitize_text_field(wp_unslash($_POST['answerfern_seo_title'] ?? '')));
     update_post_meta($post_id, '_answerfern_description', sanitize_textarea_field(wp_unslash($_POST['answerfern_description'] ?? '')));
 });
+add_action('save_post_page', function ($post_id) {
+    if (!isset($_POST['answerfern_rates_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['answerfern_rates_nonce'])), 'answerfern_save_rates')) return;
+    if (!current_user_can('edit_page', $post_id) || !in_array(get_page_uri($post_id), ['uk/pricing','eu/pricing'], true)) return;
+    foreach (['pay','starter'] as $plan) {
+        $field = 'answerfern_'.$plan.'_rate';
+        if (!isset($_POST[$field])) continue;
+        $rate = (float) wp_unslash($_POST[$field]);
+        if ($rate >= 0 && $rate <= 10) update_post_meta($post_id, '_'.$field, number_format($rate, 3, '.', ''));
+    }
+});
 add_filter('the_content', function ($content) {
     if (is_admin() || !is_page() || !in_the_loop() || !is_main_query()) return $content;
     $path = get_page_uri(get_queried_object_id());
+    if (in_array($path, ['uk/pricing','eu/pricing'], true)) {
+        $region = $path === 'eu/pricing' ? 'eu' : 'uk';
+        return $content.'<section class="fern-calculator-section"><div class="fern-calculator-inner">'.do_shortcode('[fern_call_calculator region="'.$region.'"]').'</div></section>';
+    }
     if (!in_array($path, ['uk/guides', 'eu/guides'], true)) return $content;
     $guides = get_pages(['parent'=>get_queried_object_id(), 'sort_column'=>'post_date', 'sort_order'=>'DESC', 'post_status'=>'publish']);
     if (!$guides) return $content;
@@ -78,3 +100,11 @@ add_filter('the_content', function ($content) {
     }
     return $content.$html.'</div></div></section>';
 }, 99);
+add_shortcode('fern_call_calculator', function ($attributes) {
+    $attributes = shortcode_atts(['region'=>'uk'], $attributes);
+    $region = $attributes['region'] === 'eu' ? 'eu' : 'uk';
+    $symbol = $region === 'eu' ? '€' : '£';
+    $pay = get_post_meta(get_queried_object_id(), '_answerfern_pay_rate', true) ?: ($region === 'eu' ? '0.025' : '0.021');
+    $starter = get_post_meta(get_queried_object_id(), '_answerfern_starter_rate', true) ?: ($region === 'eu' ? '0.017' : '0.015');
+    return '<div class="fern-call-calculator" data-pay="'.$pay.'" data-starter="'.$starter.'" data-currency="'.$symbol.'"><label for="fern-duration-'.$region.'">Connected call length in seconds</label><input id="fern-duration-'.$region.'" type="number" min="1" max="36000" value="120" inputmode="numeric"><div class="fern-calculator-results"><p><span>Pay as you go</span><strong data-result="pay" aria-live="polite">—</strong></p><p><span>Starter usage</span><strong data-result="starter" aria-live="polite">—</strong></p></div><small>AI voice usage only. Other charges and applicable tax are excluded.</small></div>';
+});

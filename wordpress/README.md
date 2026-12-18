@@ -16,13 +16,15 @@ For a fresh installation run the following commands using the same Compose prefi
 4. `wp rewrite structure '/%postname%/'`
 5. `wp eval-file /seed.php`
 
-The importer upgrades pages and templates created by earlier seed versions through version 6 once. It preserves subsequent Elementor edits. The class migration is only needed for installations created with the initial import.
+The importer upgrades pages and templates created by earlier seed versions through version 9 once. It preserves subsequent Elementor edits. The class migration is only needed for installations created with the initial import.
 
 ## Production
 
 Run `python3 wordpress/package.py` from the repository root. It creates `wordpress/build/answerfern-theme.zip` for **Appearance → Themes → Add New → Upload Theme** and `wordpress/build/answerfern-import.zip` containing the seed and content data. Use PHP and MariaDB capable WordPress hosting, install Elementor, upload and activate the theme, and run the seed script with WP-CLI after extracting its bundle so `seed.php` and `content.json` sit together. Alternatively migrate the local WordPress database and theme using a WordPress migration tool that updates URLs and serialized data. Set the production home and site URLs, use unique credentials, enable HTTPS and configure backups.
 
 To publish a new blog guide without GitHub, create a **Page** in WordPress, choose **UK Guides** or **EU Guides** as its parent, edit it with Elementor, fill the search appearance box, and publish. The corresponding regional Guides page lists published child pages automatically.
+
+The regional Try Fern pages contain playable UK and EU booking examples. Each pricing page has a working connected-call estimator. Its per-30-second rates can be changed in the page editor's **Answer Fern cost estimator rates** box; update the visible Elementor plan text at the same time.
 
 The existing Cloudflare Pages project serves the static version. WordPress requires a PHP origin. Cloudflare can proxy that origin once the domain and hosting are configured. Test regional routing, editor access and the demo booking integration on the production hostname before switching DNS.
 

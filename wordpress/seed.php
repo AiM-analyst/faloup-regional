@@ -33,11 +33,11 @@ function af_page($path, $title, $elements, $description='') {
     $existing = get_page_by_path(trim($path,'/'));
     if ($existing) {
         $raw = get_post_meta($existing->ID, '_elementor_data', true);
-        if (!$raw || $raw === '[]' || (int)get_post_meta($existing->ID, '_answerfern_seed_version', true) < 6) {
+        if (!$raw || $raw === '[]' || (int)get_post_meta($existing->ID, '_answerfern_seed_version', true) < 9) {
             wp_update_post(['ID'=>$existing->ID,'post_title'=>$title]);
             af_save($existing->ID, $elements);
             update_post_meta($existing->ID, '_answerfern_description', $description);
-            update_post_meta($existing->ID, '_answerfern_seed_version', 6);
+            update_post_meta($existing->ID, '_answerfern_seed_version', 9);
         }
         return $existing->ID;
     }
@@ -52,7 +52,7 @@ function af_page($path, $title, $elements, $description='') {
     $id = wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>$title,'post_name'=>basename(trim($path,'/')),'post_parent'=>$parent]);
     af_save($id, $elements);
     update_post_meta($id, '_answerfern_description', $description);
-    update_post_meta($id, '_answerfern_seed_version', 6);
+    update_post_meta($id, '_answerfern_seed_version', 9);
     return $id;
 }
 foreach (['uk','eu'] as $region) {
@@ -70,16 +70,16 @@ foreach (['uk','eu'] as $region) {
     foreach (['header'=>$nav,'footer'=>$footer] as $kind=>$widgets) {
         $existing = get_page_by_path('fern-'.$kind.'-'.$region, OBJECT, 'elementor_library');
         if ($existing) {
-            if ((int)get_post_meta($existing->ID,'_answerfern_seed_version',true) < 6) {
+            if ((int)get_post_meta($existing->ID,'_answerfern_seed_version',true) < 9) {
                 af_save($existing->ID,[af_container($widgets,'fern-'.$kind)]);
-                update_post_meta($existing->ID,'_answerfern_seed_version',6);
+                update_post_meta($existing->ID,'_answerfern_seed_version',9);
             }
             continue;
         }
         $id=wp_insert_post(['post_type'=>'elementor_library','post_status'=>'publish','post_title'=>'Answer Fern '.ucfirst($kind).' '.$region,'post_name'=>'fern-'.$kind.'-'.$region]);
         af_save($id,[af_container($widgets,'fern-'.$kind)]);
         update_post_meta($id,'_elementor_template_type','section');
-        update_post_meta($id,'_answerfern_seed_version',6);
+        update_post_meta($id,'_answerfern_seed_version',9);
     }
     af_page($region.'/conversation','Conversation',[af_container([af_widget('heading',['title'=>'One natural chat. Zero missed details.','header_size'=>'h1']),af_widget('text-editor',['editor'=>'Fern confirms caller details and sends a clear summary to your team.'])],'fern-section')]);
     af_page($region.'/handover','Handover',[af_container([af_widget('heading',['title'=>'Clean handover. Clear reporting.','header_size'=>'h1']),af_widget('text-editor',['editor'=>'Pass caller context and next steps to your team.'])],'fern-section')]);
@@ -110,6 +110,11 @@ foreach ($pages as $page) {
           if (str_contains($block['text'] ?? '', 'Open the booking calendar to select a time.')) $block['text']=str_replace('Open the booking calendar to select a time.','Email us and we will arrange a time.',$block['text']);
       }
       unset($block);
+      if (str_contains($page['path'],'/try-fern/')) foreach ($blocks as &$block) {
+          if (str_starts_with($block['text'] ?? '', 'Try a follow-up that changes the next step.')) $block['text']='Listen to the example call, then share your own call scenario for a tailored demo.';
+          if (str_starts_with($block['text'] ?? '', 'Play the whole call or choose a moment')) $block['text']='Play the example call to hear how the appointment moves to Thursday afternoon.';
+      }
+      unset($block);
       if ($is_home && $index===0) {
           $title=af_block($blocks[0]); $visual=af_block($blocks[1]);
           $copy=[af_text($blocks[2]['text'],'fern-eyebrow'),af_text($blocks[3]['text'],'fern-lead'),af_button('Try Fern',home_url('/'.trim($page['path'],'/').'/try-fern/'),'fern-primary'),af_button('See pricing',home_url('/'.trim($page['path'],'/').'/pricing/'),'fern-secondary')];
@@ -124,6 +129,10 @@ foreach ($pages as $page) {
           $widgets[]=af_html('<div class="fern-conversation-demo" aria-label="Illustrative Answer Fern conversation"><div class="fern-demo-half fern-demo-listen"><small>They speak</small><div class="fern-wave" aria-hidden="true">▂ ▅ ▃ ▆ ▄ ▇ ▂ ▅ ▇ ▃ ▆ ▄ ▂ ▅ ▇ ▄ ▃</div><p>“Can I move my appointment to Thursday?”</p></div><div class="fern-demo-half fern-demo-answer"><small>Fern responds</small><p>“'.esc_html($greeting).'”</p><p>“Of course. I can check Thursday for you.”</p><strong>Confirmed · shared with your team</strong></div></div>','fern-conversation-visual');
       }
       if ($is_home && $index===2) $widgets[]=af_html('<div class="fern-workflow" aria-label="Call workflow"><span>01 &nbsp; Listen</span><span>02 &nbsp; Clarify</span><span>03 &nbsp; Route</span><span>04 &nbsp; Follow up</span></div>','fern-workflow-visual');
+      if (str_contains($page['path'],'/try-fern/') && str_starts_with($blocks[0]['text'] ?? '', 'A follow-up visit')) {
+          $file=$region==='eu' ? 'booking-eu.mp3' : 'booking-uk.mp3';
+          $widgets[]=af_html('<div class="fern-sample-player"><span>Recorded '.strtoupper($region).' example</span><h3>Listen to the booking call</h3><audio controls preload="none" src="'.esc_url(get_stylesheet_directory_uri().'/assets/'.$file).'">Your browser does not support audio playback.</audio><p>For a call using your own greeting and rules, book a tailored demo.</p></div>','fern-sample-widget');
+      }
       $class=$section['class'];
       if ($is_home) $class.=' fern-home-section fern-home-'.($index+1);
       if (str_contains($page['path'],'/pricing/') && in_array($blocks[0]['text'] ?? '',['Pay as you go','Starter'],true)) $class.=' fern-pricing-plan';
