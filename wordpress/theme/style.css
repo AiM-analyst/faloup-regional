@@ -1,6 +1,6 @@
 /*
 Theme Name: Answer Fern
-Version: 2.4.0
+Version: 2.5.0
 Requires PHP: 8.1
 */
 body{margin:0;font-family:Arial,sans-serif}
@@ -215,3 +215,18 @@ body .elementor .fern-footer .fern-footer-brand .elementor-heading-title{font-si
  body .elementor .fern-footer>.e-con-inner>.fern-footer-invitation h2.elementor-heading-title{font-size:45px}
  body .elementor .fern-footer>.e-con-inner>.fern-policy{grid-column:auto}
 }
+.fern-guide-index{padding:110px 28px 150px;background:var(--ivory)}
+.fern-guide-inner{max-width:1280px;margin:auto}
+.fern-guide-heading{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:50px}
+.fern-guide-heading h2{max-width:10ch;font-size:clamp(44px,5vw,76px);letter-spacing:-.06em;line-height:1.06;margin:0}
+.fern-guide-heading p{max-width:32ch;font-size:19px;line-height:1.45;margin:0;color:#34545a}
+.fern-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.fern-guide-card{display:flex;flex-direction:column;align-items:flex-start;gap:24px;min-height:340px;padding:32px 28px;border-radius:18px;background:#fff;color:var(--ink);text-decoration:none;transition:transform .2s,background .2s}
+.fern-guide-card:nth-child(3n+2){background:var(--sage)}
+.fern-guide-card:hover{transform:translateY(-5px);background:#ceeadb}
+.fern-guide-card span{font-size:13px;font-weight:700;color:#48706a;text-transform:uppercase;letter-spacing:.07em}
+.fern-guide-card h3{font-size:clamp(25px,2.2vw,36px);letter-spacing:-.045em;line-height:1.13;margin:0}
+.fern-guide-card p{font-size:16px;line-height:1.45;margin:0;color:#34545a}
+.fern-guide-card strong{margin-top:auto;font-size:14px}
+@media(max-width:850px){.fern-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.fern-guide-index{padding:75px 20px}.fern-guide-heading{display:block}.fern-guide-heading p{margin-top:15px}.fern-guide-grid{grid-template-columns:1fr}.fern-guide-card{min-height:260px}}

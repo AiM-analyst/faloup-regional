@@ -1,0 +1,26 @@
+"""Create installable Answer Fern WordPress theme and seed bundles."""
+
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parent
+ASSETS = ROOT.parent / "source" / "public" / "assets"
+OUT = ROOT / "build"
+OUT.mkdir(exist_ok=True)
+
+theme_zip = OUT / "answerfern-theme.zip"
+with ZipFile(theme_zip, "w", ZIP_DEFLATED) as archive:
+    for path in sorted((ROOT / "theme").rglob("*")):
+        if path.is_file() and path.name != ".DS_Store":
+            archive.write(path, "answerfern/" + path.relative_to(ROOT / "theme").as_posix())
+    for path in sorted(ASSETS.rglob("*")):
+        if path.is_file() and path.name != ".DS_Store":
+            archive.write(path, "answerfern/assets/" + path.relative_to(ASSETS).as_posix())
+
+seed_zip = OUT / "answerfern-import.zip"
+with ZipFile(seed_zip, "w", ZIP_DEFLATED) as archive:
+    for name in ("seed.php", "content.json", "README.md"):
+        archive.write(ROOT / name, "answerfern-import/" + name)
+
+print(theme_zip)
+print(seed_zip)

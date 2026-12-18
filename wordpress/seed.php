@@ -33,11 +33,11 @@ function af_page($path, $title, $elements, $description='') {
     $existing = get_page_by_path(trim($path,'/'));
     if ($existing) {
         $raw = get_post_meta($existing->ID, '_elementor_data', true);
-        if (!$raw || $raw === '[]' || (int)get_post_meta($existing->ID, '_answerfern_seed_version', true) < 5) {
+        if (!$raw || $raw === '[]' || (int)get_post_meta($existing->ID, '_answerfern_seed_version', true) < 6) {
             wp_update_post(['ID'=>$existing->ID,'post_title'=>$title]);
             af_save($existing->ID, $elements);
             update_post_meta($existing->ID, '_answerfern_description', $description);
-            update_post_meta($existing->ID, '_answerfern_seed_version', 5);
+            update_post_meta($existing->ID, '_answerfern_seed_version', 6);
         }
         return $existing->ID;
     }
@@ -52,7 +52,7 @@ function af_page($path, $title, $elements, $description='') {
     $id = wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>$title,'post_name'=>basename(trim($path,'/')),'post_parent'=>$parent]);
     af_save($id, $elements);
     update_post_meta($id, '_answerfern_description', $description);
-    update_post_meta($id, '_answerfern_seed_version', 5);
+    update_post_meta($id, '_answerfern_seed_version', 6);
     return $id;
 }
 foreach (['uk','eu'] as $region) {
@@ -70,16 +70,16 @@ foreach (['uk','eu'] as $region) {
     foreach (['header'=>$nav,'footer'=>$footer] as $kind=>$widgets) {
         $existing = get_page_by_path('fern-'.$kind.'-'.$region, OBJECT, 'elementor_library');
         if ($existing) {
-            if ((int)get_post_meta($existing->ID,'_answerfern_seed_version',true) < 5) {
+            if ((int)get_post_meta($existing->ID,'_answerfern_seed_version',true) < 6) {
                 af_save($existing->ID,[af_container($widgets,'fern-'.$kind)]);
-                update_post_meta($existing->ID,'_answerfern_seed_version',5);
+                update_post_meta($existing->ID,'_answerfern_seed_version',6);
             }
             continue;
         }
         $id=wp_insert_post(['post_type'=>'elementor_library','post_status'=>'publish','post_title'=>'Answer Fern '.ucfirst($kind).' '.$region,'post_name'=>'fern-'.$kind.'-'.$region]);
         af_save($id,[af_container($widgets,'fern-'.$kind)]);
         update_post_meta($id,'_elementor_template_type','section');
-        update_post_meta($id,'_answerfern_seed_version',5);
+        update_post_meta($id,'_answerfern_seed_version',6);
     }
     af_page($region.'/conversation','Conversation',[af_container([af_widget('heading',['title'=>'One natural chat. Zero missed details.','header_size'=>'h1']),af_widget('text-editor',['editor'=>'Fern confirms caller details and sends a clear summary to your team.'])],'fern-section')]);
     af_page($region.'/handover','Handover',[af_container([af_widget('heading',['title'=>'Clean handover. Clear reporting.','header_size'=>'h1']),af_widget('text-editor',['editor'=>'Pass caller context and next steps to your team.'])],'fern-section')]);
@@ -91,6 +91,7 @@ foreach ($pages as $page) {
     $containers=[];
     $is_home = in_array($page['path'], ['/uk/','/eu/'], true);
     $sections = $page['sections'] ?? [['class'=>'fern-section','blocks'=>$page['blocks']]];
+    if (in_array($page['path'],['/uk/guides/','/eu/guides/'],true)) $sections=[['class'=>'fern-page-intro','blocks'=>array_slice($page['blocks'],0,2)]];
     if (!$is_home && count($sections)===1) {
         $groups=[]; $current=[];
         foreach ($sections[0]['blocks'] as $b) {
