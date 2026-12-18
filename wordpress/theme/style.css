@@ -1,6 +1,6 @@
 /*
 Theme Name: Answer Fern
-Version: 2.9.2
+Version: 2.9.3
 Requires PHP: 8.1
 */
 body{margin:0;font-family:Arial,sans-serif}
@@ -46,7 +46,6 @@ body .elementor .fern-hero .fern-eyebrow{color:var(--mint);font-size:15px;font-w
 body .elementor .fern-hero .fern-lead{max-width:33ch;color:#e1eeee;font-size:clamp(18px,1.55vw,24px);line-height:1.45}
 body .elementor .fern-hero .fern-primary .elementor-button{background:var(--mint);color:var(--ink);font-weight:700;padding:17px 28px}
 body .elementor .fern-hero .fern-secondary .elementor-button{border:1px solid #8bb8b4;background:transparent;color:#fff;padding:14px 24px}
-body .elementor .fern-hero-proof{display:flex;flex-wrap:wrap;gap:9px 20px;margin-top:14px;color:#d4e6e4;font-size:13px}
 body .elementor .fern-hero>.e-con-inner>.elementor-widget-html{grid-column:2;grid-row:2;z-index:3;align-self:end;justify-self:end;margin:0 24px 24px 0;pointer-events:none}
 .fern-hero-note{display:flex;flex-direction:column;gap:8px;max-width:320px;padding:16px 20px;border-radius:15px;background:#f7f7efed;box-shadow:0 18px 45px #001d2866;color:var(--ink);font-size:14px;font-weight:700}
 .fern-hero-note small{font-size:12px;font-weight:500;color:#4d6265}
@@ -126,7 +125,6 @@ body .elementor .fern-footer .elementor-button{padding:10px 0;background:transpa
  body .elementor .fern-hero .fern-hero-copy{order:1;padding:0;gap:14px}
  body .elementor .fern-hero>.e-con-inner>.elementor-widget-html{order:3;align-self:flex-end;margin:-86px 8px 0 0;max-width:72%}
  .fern-hero-note{font-size:11px;padding:11px 13px}
- body .elementor .fern-hero-proof{font-size:11px}
  body .elementor .fern-home-section{padding-top:75px;padding-bottom:75px}
  body .elementor .fern-home-section>.e-con-inner,body .elementor .fern-page-section>.e-con-inner{display:flex;flex-direction:column;gap:20px}
  body .elementor .fern-home-section>.e-con-inner>*{margin:0!important;width:100%}
@@ -387,3 +385,15 @@ body .elementor .fern-booking-section>.e-con-inner,body .elementor .fern-login-s
 .fern-team-login form p{margin:20px 0}
 .fern-team-login label{display:block;font-weight:700}
 @media(max-width:650px){.fern-booking-form{grid-template-columns:1fr}.fern-booking-form label:has(textarea),.fern-booking-form .fern-booking-small{grid-column:1}.fern-booking iframe{min-height:600px}}
+
+/* Motion follows the live conversation without obscuring page content. */
+@keyframes fern-photo-breathe{from{transform:scale(1)}to{transform:scale(1.045)}}
+@keyframes fern-note-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes fern-wave-speak{0%,100%{transform:scaleY(.58)}50%{transform:scaleY(1.08)}}
+body .elementor .fern-hero .fern-visual img{animation:fern-photo-breathe 12s ease-in-out infinite alternate}
+.fern-hero-note{animation:fern-note-float 5.5s ease-in-out infinite}
+.fern-audio-playing .fern-audio-wave i{transform-origin:center;animation:fern-wave-speak .8s ease-in-out infinite}
+.fern-audio-playing .fern-audio-wave i:nth-child(3n){animation-delay:-.22s}
+.fern-audio-playing .fern-audio-wave i:nth-child(4n){animation-delay:-.42s}
+.fern-booking-turnstile{grid-column:1/-1;min-width:0}
+@media(prefers-reduced-motion:reduce){body .elementor .fern-hero .fern-visual img,.fern-hero-note,.fern-audio-playing .fern-audio-wave i{animation:none!important}}

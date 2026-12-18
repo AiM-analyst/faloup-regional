@@ -40,7 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const played = Math.round((percent / 100) * wave.children.length);
       Array.from(wave.children).forEach((bar, index) => bar.classList.toggle('played', index < played));
       button.textContent = audio.paused ? '▶' : 'Ⅱ';
-      button.setAttribute('aria-label', audio.paused ? 'Play call sample' : 'Pause call sample');
+      button.setAttribute('aria-label', audio.paused ? 'Play recorded call' : 'Pause recorded call');
+      player.classList.toggle('fern-audio-playing', !audio.paused);
     };
     button.addEventListener('click', () => { if (audio.paused) audio.play(); else audio.pause(); });
     seek.addEventListener('input', () => { if (Number.isFinite(audio.duration)) audio.currentTime = (Number(seek.value) / 100) * audio.duration; });

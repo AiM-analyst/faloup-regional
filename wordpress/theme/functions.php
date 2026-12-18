@@ -10,10 +10,13 @@ add_action('template_redirect', function () {
         wp_safe_redirect(home_url(str_replace('/book-demo/', '/book-call/', $path)), 301);
         exit;
     }
-    if (is_admin() || ($_SERVER['REQUEST_URI'] ?? '') !== '/') return;
+    if (is_admin() || $path !== '/') return;
+    $override = sanitize_key($_GET['region'] ?? '');
     $country = $_SERVER['HTTP_CF_IPCOUNTRY'] ?? '';
     $eu = explode(' ', 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE');
-    wp_safe_redirect(home_url(in_array($country, $eu, true) ? '/eu/' : '/uk/'));
+    nocache_headers();
+    header('Vary: CF-IPCountry', false);
+    wp_safe_redirect(home_url(($override === 'uk' || $override === 'eu' ? $override : (in_array($country, $eu, true) ? 'eu' : 'uk')).'/'));
     exit;
 });
 add_filter('use_block_editor_for_post', '__return_false');
@@ -24,9 +27,12 @@ add_filter('language_attributes', function ($attributes) {
     return preg_replace('/lang="[^"]+"/', 'lang="'.$language.'"', $attributes);
 });
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.9.2');
-    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '2.9.2', true);
+    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.9.3');
+    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '2.9.3', true);
 });
+add_action('wp_head', function () {
+    echo '<link rel="icon" type="image/svg+xml" href="'.esc_url(get_stylesheet_directory_uri().'/fern-favicon.svg').'">';
+}, 1);
 add_filter('elementor/image_size/get_attachment_image_html', function ($html) {
     if (str_contains($html, 'answer-fern-hero.webp')) {
         $html = str_replace('loading="lazy"', 'loading="eager" fetchpriority="high"', $html);
