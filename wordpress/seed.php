@@ -12,10 +12,23 @@ function af_widget($type, $settings) {
 function af_container($children, $class='', $boxed=true) {
     return ['id'=>af_id(), 'elType'=>'container', 'isInner'=>false, 'settings'=>['content_width'=>$boxed ? 'boxed' : 'full', 'css_classes'=>$class], 'elements'=>$children];
 }
-function af_heading($title, $size='h2', $class='') { return af_widget('heading',['title'=>$title,'header_size'=>$size,'css_classes'=>$class]); }
-function af_text($text, $class='') { return af_widget('text-editor',['editor'=>esc_html($text),'css_classes'=>$class]); }
-function af_button($text, $url, $class='') { return af_widget('button',['text'=>$text,'link'=>['url'=>$url],'size'=>'sm','css_classes'=>$class]); }
+function af_copy($text) {
+    $text = preg_replace('/\s*—\s*/u', ', ', $text);
+    $text = str_replace(['Book a Starter demo','Book a tailored demo','Book a demo','Start a demo',' in this demo.'], ['Discuss Starter','Book a call','Book a call','Book a call',' in this example.'], $text);
+    return preg_replace('/\bdemo\b/i', 'call', $text);
+}
+function af_heading($title, $size='h2', $class='') { return af_widget('heading',['title'=>af_copy($title),'header_size'=>$size,'css_classes'=>$class]); }
+function af_text($text, $class='') { return af_widget('text-editor',['editor'=>esc_html(af_copy($text)),'css_classes'=>$class]); }
+function af_button($text, $url, $class='') { return af_widget('button',['text'=>af_copy($text),'link'=>['url'=>str_replace('/book-demo/','/book-call/',$url)],'size'=>'sm','css_classes'=>$class]); }
 function af_html($html, $class='') { return af_widget('html',['html'=>$html,'css_classes'=>$class]); }
+function af_logo($base) {
+    return af_html('<a class="fern-wordmark" href="'.esc_url($base).'" aria-label="Answer Fern home"><span class="fern-mark" aria-hidden="true"></span><span>Answer Fern</span></a>','fern-brand');
+}
+function af_audio_card($region) {
+    $name = $region === 'eu' ? 'European English example' : 'British English example';
+    $file = $region === 'eu' ? 'booking-eu.mp3' : 'booking-uk.mp3';
+    return af_html('<div class="fern-call-listen"><div class="fern-call-top"><span class="fern-call-status">Recorded call</span><span>'.$name.'</span></div><h3>Hear Fern handle a booking</h3><p>Oliver asks to move an appointment. Listen to how Fern confirms the new time and hands the detail to the team.</p><audio controls preload="metadata" src="'.esc_url(get_stylesheet_directory_uri().'/assets/'.$file).'">Your browser does not support audio playback.</audio><div class="fern-audio-controls"><button type="button" class="fern-audio-toggle" aria-label="Play call sample">▶</button><div class="fern-audio-track"><div class="fern-audio-wave" aria-hidden="true"></div><input type="range" min="0" max="100" value="0" aria-label="Seek call sample"></div><span class="fern-audio-time">0:00 / 0:00</span></div><div class="fern-call-outcome"><span>Handled outcome</span><strong>Appointment moved to Thursday</strong><small>Confirmed and shared with the team</small></div></div>','fern-audio-widget');
+}
 function af_block($b) {
     if ($b['type']==='image') return af_widget('image',['image'=>['url'=>get_stylesheet_directory_uri().'/assets/'.basename($b['src']),'id'=>0,'alt'=>$b['alt'] ?? ''], 'image_size'=>'full', 'css_classes'=>'fern-visual']);
     if ($b['type']==='button') return af_button($b['text'],str_starts_with($b['url'],'/') ? home_url($b['url']) : $b['url']);
@@ -33,11 +46,11 @@ function af_page($path, $title, $elements, $description='') {
     $existing = get_page_by_path(trim($path,'/'));
     if ($existing) {
         $raw = get_post_meta($existing->ID, '_elementor_data', true);
-        if (!$raw || $raw === '[]' || (int)get_post_meta($existing->ID, '_answerfern_seed_version', true) < 10) {
+        if (!$raw || $raw === '[]' || (int)get_post_meta($existing->ID, '_answerfern_seed_version', true) < 14) {
             wp_update_post(['ID'=>$existing->ID,'post_title'=>$title]);
             af_save($existing->ID, $elements);
             update_post_meta($existing->ID, '_answerfern_description', $description);
-            update_post_meta($existing->ID, '_answerfern_seed_version', 10);
+            update_post_meta($existing->ID, '_answerfern_seed_version', 14);
         }
         return $existing->ID;
     }
@@ -52,42 +65,53 @@ function af_page($path, $title, $elements, $description='') {
     $id = wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>$title,'post_name'=>basename(trim($path,'/')),'post_parent'=>$parent]);
     af_save($id, $elements);
     update_post_meta($id, '_answerfern_description', $description);
-    update_post_meta($id, '_answerfern_seed_version', 10);
+    update_post_meta($id, '_answerfern_seed_version', 14);
     return $id;
 }
 foreach (['uk','eu'] as $region) {
     $base = home_url('/'.$region.'/');
-    $links = ['Home'=>$base,'Features'=>$base.'features/','Industries'=>$base.'industry/','Pricing'=>$base.'pricing/','Guides'=>$base.'guides/','Sign in'=>wp_login_url($base),'Book a demo'=>$base.'book-demo/'];
+    $links = ['Home'=>$base,'Features'=>$base.'features/','Industries'=>$base.'industry/','Pricing'=>$base.'pricing/','Guides'=>$base.'guides/','Team sign in'=>$base.'sign-in/','Book a call'=>$base.'book-call/'];
     $navlinks=[];
     foreach (array_slice($links,0,6,true) as $label=>$url) $navlinks[] = af_button($label,$url,'fern-nav-link');
-    $nav = [af_heading('Answer Fern','h2','fern-brand'), af_container($navlinks,'fern-nav',false), af_button('Book a demo',$links['Book a demo'],'fern-header-cta'), af_html('<button class="fern-menu-button" type="button" aria-expanded="false" aria-label="Open navigation">Menu <span aria-hidden="true">☰</span></button>','fern-menu-widget')];
-    $footer=[af_container([af_heading('Answer Fern','h2'),af_text('Friendly, Efficient Reception, Non-stop'),af_text('A product of ICT London.')],'fern-footer-brand',false)];
-    $footer_links=[af_button('Features',$base.'features/'),af_button('Industries',$base.'industry/'),af_button('Pricing',$base.'pricing/'),af_button('Guides',$base.'guides/'),af_button('Email us','mailto:info@ictlondon.co.uk')];
+    $nav = [af_logo($base), af_container($navlinks,'fern-nav',false), af_button('Book a call',$links['Book a call'],'fern-header-cta'), af_html('<button class="fern-menu-button" type="button" aria-expanded="false" aria-label="Open navigation">Menu <span aria-hidden="true">☰</span></button>','fern-menu-widget')];
+    $footer=[af_container([af_logo($base),af_text('Friendly, Efficient Reception, Non-stop'),af_text('A product of ICT London.')],'fern-footer-brand',false)];
+    $footer_links=[af_button('Features',$base.'features/'),af_button('Industries',$base.'industry/'),af_button('Pricing',$base.'pricing/'),af_button('Guides',$base.'guides/'),af_button('Contact','mailto:info@ictlondon.co.uk')];
     $footer[]=af_container($footer_links,'fern-footer-links',false);
-    $footer[]=af_container([af_heading('Calls should feel easy again.','h2'),af_button('Book a demo',$base.'book-demo/')],'fern-footer-invitation',false);
+    $footer[]=af_container([af_heading('Calls should feel easy again.','h2'),af_button('Book a call',$base.'book-call/')],'fern-footer-invitation',false);
     $footer[]=af_text('© 2026 Answer Fern, a product of ICT London.','fern-copyright');
     foreach (['Privacy'=>'privacy','Terms'=>'terms','Cookies'=>'cookies'] as $label=>$slug) $footer[]=af_button($label,$base.$slug.'/','fern-policy');
     foreach (['header'=>$nav,'footer'=>$footer] as $kind=>$widgets) {
         $existing = get_page_by_path('fern-'.$kind.'-'.$region, OBJECT, 'elementor_library');
         if ($existing) {
-            if ((int)get_post_meta($existing->ID,'_answerfern_seed_version',true) < 10) {
+            if ((int)get_post_meta($existing->ID,'_answerfern_seed_version',true) < 14) {
                 af_save($existing->ID,[af_container($widgets,'fern-'.$kind)]);
-                update_post_meta($existing->ID,'_answerfern_seed_version',10);
+                update_post_meta($existing->ID,'_answerfern_seed_version',14);
             }
             continue;
         }
         $id=wp_insert_post(['post_type'=>'elementor_library','post_status'=>'publish','post_title'=>'Answer Fern '.ucfirst($kind).' '.$region,'post_name'=>'fern-'.$kind.'-'.$region]);
         af_save($id,[af_container($widgets,'fern-'.$kind)]);
         update_post_meta($id,'_elementor_template_type','section');
-        update_post_meta($id,'_answerfern_seed_version',10);
+        update_post_meta($id,'_answerfern_seed_version',14);
     }
     af_page($region.'/conversation','Conversation',[af_container([af_widget('heading',['title'=>'One natural chat. Zero missed details.','header_size'=>'h1']),af_widget('text-editor',['editor'=>'Fern confirms caller details and sends a clear summary to your team.'])],'fern-section')]);
     af_page($region.'/handover','Handover',[af_container([af_widget('heading',['title'=>'Clean handover. Clear reporting.','header_size'=>'h1']),af_widget('text-editor',['editor'=>'Pass caller context and next steps to your team.'])],'fern-section')]);
+    af_page($region.'/sign-in','Team sign in',[af_container([af_heading('Sign in to Answer Fern','h1'),af_text('For the Answer Fern content team. Customer workspace access is arranged separately.')],'fern-page-intro'),af_container([af_widget('shortcode',['shortcode'=>'[fern_team_login]'])],'fern-page-section fern-login-section')],'Answer Fern team sign in.');
 }
 $content_file = is_file(__DIR__.'/content.json') ? __DIR__.'/content.json' : '/content.json';
 $pages=json_decode(file_get_contents($content_file),true);
 usort($pages, function($a,$b) { return substr_count($a['path'],'/') <=> substr_count($b['path'],'/'); });
 foreach ($pages as $page) {
+    if (str_contains($page['path'], '/book-demo/')) {
+        $old_page = get_page_by_path(trim($page['path'], '/'));
+        if ($old_page && $old_page->post_status === 'publish') wp_update_post(['ID'=>$old_page->ID, 'post_status'=>'draft']);
+        $region = str_starts_with($page['path'], '/eu/') ? 'eu' : 'uk';
+        af_page($region.'/book-call', 'Book a call', [
+            af_container([af_heading('Book a call with Answer Fern.','h1'),af_text('Choose a time to discuss the calls your team handles. We will show how Fern can answer, clarify and hand over the next step.')],'fern-page-intro'),
+            af_container([af_widget('shortcode',['shortcode'=>'[fern_booking region="'.$region.'"]'])],'fern-page-section fern-booking-section')
+        ], 'Book a call with Answer Fern to discuss AI reception for your '.strtoupper($region).' team.');
+        continue;
+    }
     $containers=[];
     $is_home = in_array($page['path'], ['/uk/','/eu/'], true);
     $sections = $page['sections'] ?? [['class'=>'fern-section','blocks'=>$page['blocks']]];
@@ -104,14 +128,8 @@ foreach ($pages as $page) {
     }
     foreach ($sections as $index=>$section) {
       $blocks=$section['blocks'];
-      if (str_contains($page['path'],'/book-demo/')) foreach ($blocks as &$block) {
-          if (($block['text'] ?? '')==='Open booking calendar') $block['text']='Email us to book';
-          if (str_starts_with($block['text'] ?? '', 'Choose a weekday for a 30')) $block['text']='Email the Answer Fern team to arrange a 30-minute session. Tell us what your callers usually ask so we can try that conversation together.';
-          if (str_contains($block['text'] ?? '', 'Open the booking calendar to select a time.')) $block['text']=str_replace('Open the booking calendar to select a time.','Email us and we will arrange a time.',$block['text']);
-      }
-      unset($block);
       if (str_contains($page['path'],'/try-fern/')) foreach ($blocks as &$block) {
-          if (str_starts_with($block['text'] ?? '', 'Try a follow-up that changes the next step.')) $block['text']='Listen to the example call, then share your own call scenario for a tailored demo.';
+          if (str_starts_with($block['text'] ?? '', 'Try a follow-up that changes the next step.')) $block['text']='Listen to the example call, then share your own call scenario on a call with our team.';
           if (str_starts_with($block['text'] ?? '', 'Play the whole call or choose a moment')) $block['text']='Play the example call to hear how the appointment moves to Thursday afternoon.';
       }
       unset($block);
@@ -127,30 +145,46 @@ foreach ($pages as $page) {
       $widgets=array_map('af_block',$blocks);
       $region=str_starts_with($page['path'],'/eu/') ? 'eu' : 'uk';
       if ($is_home && $index===1 || str_contains($page['path'],'/features/') && $index===1) {
-          $greeting=$region==='eu' ? 'Goedemorgen, how can I help?' : 'Good morning, how can I help?';
-          $widgets[]=af_html('<div class="fern-conversation-demo" aria-label="Illustrative Answer Fern conversation"><div class="fern-demo-half fern-demo-listen"><small>They speak</small><div class="fern-wave" aria-hidden="true">▂ ▅ ▃ ▆ ▄ ▇ ▂ ▅ ▇ ▃ ▆ ▄ ▂ ▅ ▇ ▄ ▃</div><p>“Can I move my appointment to Thursday?”</p></div><div class="fern-demo-half fern-demo-answer"><small>Fern responds</small><p>“'.esc_html($greeting).'”</p><p>“Of course. I can check Thursday for you.”</p><strong>Confirmed · shared with your team</strong></div></div>','fern-conversation-visual');
+          $widgets=[af_block($blocks[0]),af_block($blocks[1]),af_audio_card($region)];
       }
-      if ($is_home && $index===2) $widgets[]=af_html('<div class="fern-workflow" aria-label="Call workflow"><span>01 &nbsp; Listen</span><span>02 &nbsp; Clarify</span><span>03 &nbsp; Route</span><span>04 &nbsp; Follow up</span></div>','fern-workflow-visual');
+      if ($is_home && $index===2) $widgets[]=af_html('<ol class="fern-workflow" aria-label="Call workflow"><li><span>01</span><strong>Listen</strong><small>Understand the caller’s request.</small></li><li><span>02</span><strong>Clarify</strong><small>Ask only for the details needed.</small></li><li><span>03</span><strong>Route</strong><small>Follow your approved rules.</small></li><li><span>04</span><strong>Close the loop</strong><small>Share the outcome with your team.</small></li></ol>','fern-workflow-visual');
       if (str_contains($page['path'],'/try-fern/') && str_starts_with($blocks[0]['text'] ?? '', 'A follow-up visit')) {
           $file=$region==='eu' ? 'booking-eu.mp3' : 'booking-uk.mp3';
-          $widgets[]=af_html('<div class="fern-sample-player"><span>Recorded '.strtoupper($region).' example</span><h3>Listen to the booking call</h3><audio controls preload="none" src="'.esc_url(get_stylesheet_directory_uri().'/assets/'.$file).'">Your browser does not support audio playback.</audio><p>For a call using your own greeting and rules, book a tailored demo.</p></div>','fern-sample-widget');
+          $widgets[]=af_html('<div class="fern-sample-player"><span>Recorded '.strtoupper($region).' example</span><h3>Listen to the booking call</h3><audio controls preload="none" src="'.esc_url(get_stylesheet_directory_uri().'/assets/'.$file).'">Your browser does not support audio playback.</audio><p>For a call using your own greeting and rules, book a call with our team.</p></div>','fern-sample-widget');
       }
       $class=$section['class'];
       if ($is_home) $class.=' fern-home-section fern-home-'.($index+1);
+      if ($is_home && $index===4) {
+          $sector_slugs=['healthcare','professional-services','home-services'];
+          $sector_widgets=[af_block($blocks[0]),af_block($blocks[1])];
+          for ($i=0;$i<3;$i++) {
+              $children=[af_block($blocks[2+$i*2]),af_block($blocks[3+$i*2]),af_button('Explore this industry',home_url('/'.$region.'/industry/'.$sector_slugs[$i].'/'))];
+              $sector_widgets[]=af_container($children,'fern-sector-teaser',false);
+          }
+          $sector_widgets[]=af_button('Explore all industries',home_url('/'.$region.'/industry/'));
+          $widgets=$sector_widgets;
+      }
       if (str_contains($page['path'],'/pricing/') && in_array($blocks[0]['text'] ?? '',['Pay as you go','Starter'],true)) $class.=' fern-pricing-plan';
       if (str_contains($page['path'],'/industry/') && ($blocks[0]['text'] ?? '')==='Find your industry.') {
           $class.=' fern-industry-list';
           $intro=array_slice($blocks,0,2); $items=[];
-          for ($i=2;$i<count($blocks);$i+=2) $items[]=af_container(array_map('af_block',array_slice($blocks,$i,2)),'fern-industry-item',false);
+          $slugs=['healthcare','solar-energy','home-services','financial-services','real-estate','automotive','education','retail-ecommerce','travel-hospitality','beauty-wellness-fitness','professional-services','recruitment','logistics','manufacturing-wholesale','technology','events-venues'];
+          for ($i=2;$i<count($blocks);$i+=2) {
+              $slug=$slugs[intdiv($i-2,2)] ?? '';
+              $url=home_url('/'.$region.'/industry/'.$slug.'/');
+              $children=array_map('af_block',array_slice($blocks,$i,2));
+              $children[]=af_html('<a class="fern-card-overlay" href="'.esc_url($url).'" aria-label="Explore '.esc_attr($blocks[$i]['text']).'"><span>Explore industry ↗</span></a>');
+              $items[]=af_container($children,'fern-industry-item',false);
+          }
           $widgets=array_merge(array_map('af_block',$intro),$items);
       }
       $containers[]=af_container($widgets,$class);
     }
     if ($is_home) {
         $region=trim($page['path'],'/');
-        $containers[]=af_container([af_heading('Never leave a caller waiting.','h2'),af_text('Let Fern answer, clarify and hand over the next step while your team stays focused.'),af_button('Book a demo',home_url('/'.$region.'/book-demo/'))],'fern-final-cta');
+        $containers[]=af_container([af_heading('Never leave a caller waiting.','h2'),af_text('Let Fern answer, clarify and hand over the next step while your team stays focused.'),af_button('Book a call',home_url('/'.$region.'/book-call/'))],'fern-final-cta');
     }
-    af_page($page['path'],$page['title'],$containers,$page['description']);
+    af_page($page['path'],af_copy($page['title']),$containers,af_copy($page['description']));
 }
 flush_rewrite_rules();
 WP_CLI::success('Regional pages and Elementor templates created.');

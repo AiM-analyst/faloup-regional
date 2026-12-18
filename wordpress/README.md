@@ -16,7 +16,7 @@ For a fresh installation run the following commands using the same Compose prefi
 4. `wp rewrite structure '/%postname%/'`
 5. `wp eval-file /seed.php`
 
-The importer upgrades pages and templates created by earlier seed versions through version 10 once. It preserves subsequent Elementor edits. The class migration is only needed for installations created with the initial import.
+The importer upgrades pages and templates created by earlier seed versions through version 14 once. Review Elementor edits before rerunning it because an upgrade replaces the seeded layout. The class migration is only needed for installations created with the initial import.
 
 ## Production
 
@@ -24,8 +24,12 @@ Run `python3 wordpress/package.py` from the repository root. It creates `wordpre
 
 To publish a new blog guide without GitHub, create a **Page** in WordPress, choose **UK Guides** or **EU Guides** as its parent, edit it with Elementor, fill the search appearance box, and publish. The corresponding regional Guides page lists published child pages automatically.
 
-The regional Try Fern pages contain playable UK and EU booking examples; the full interactive trial from the static site has not yet been ported to WordPress. Each pricing page has a working connected-call estimator. Its per-30-second rates can be changed in the page editor's **Answer Fern cost estimator rates** box; update the visible Elementor plan text at the same time.
+The homepage conversation player contains a recorded UK or EU call with working play, pause and seek controls. The regional Try Fern pages contain playable booking examples; the full interactive trial from the static site has not yet been ported to WordPress. Each pricing page has a working connected-call estimator. Its per-30-second rates can be changed in the page editor's **Answer Fern cost estimator rates** box; update the visible Elementor plan text at the same time.
 
-The existing Cloudflare Pages project serves the static version. WordPress requires a PHP origin. Cloudflare can proxy that origin once the domain and hosting are configured. Test regional routing, editor access and the demo booking integration on the production hostname before switching DNS.
+The public CTA leads to **Book a call** at `/uk/book-call/` or `/eu/book-call/`. In **Settings → Answer Fern booking**, an administrator can enter separate approved UK and EU calendar URLs. Once entered, the page embeds the provider's live booking calendar. Until then, visitors can choose a preferred weekday and time; WordPress saves the request under **Call requests** and emails `info@ictlondon.co.uk`. The form uses a WordPress nonce, honeypot and hourly IP-based rate limit. It confirms receipt of a request, not a scheduled booking. Configure reliable outgoing mail or SMTP and test delivery on the production host. Add the stakeholder's chosen bot-protection service after its site and secret keys are provided.
 
-The local booking button currently opens an email to info@ictlondon.co.uk. Connect an approved booking service before describing it as a calendar. The local sign-in link opens WordPress login for editors. Review the imported policy text, pricing and product claims before publication; some inherited legal pages still contain India-specific company and jurisdiction wording. Use the files in `legal-drafts/` as review material, then replace the WordPress legal pages with approved copy before switching the public domain.
+The public navigation's **Team sign in** opens a branded WordPress editor login page. It is for content editors; there is no Answer Fern customer portal connected to this WordPress site.
+
+The existing Cloudflare Pages project serves the static version. WordPress requires a PHP origin. Cloudflare can proxy that origin once the domain and hosting are configured. Test regional routing, editor access and the call-booking integration on the production hostname before switching DNS.
+
+Review the imported policy text, pricing and product claims before publication; some inherited legal pages still contain India-specific company and jurisdiction wording. Use the files in `legal-drafts/` as review material, then replace the WordPress legal pages with approved copy before switching the public domain.

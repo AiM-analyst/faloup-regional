@@ -12,6 +12,7 @@ THEME_ASSETS = (
     "answer-fern-social.png",
     "booking-eu.mp3",
     "booking-uk.mp3",
+    "dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
 )
 OUT = ROOT / "build"
 OUT.mkdir(exist_ok=True)

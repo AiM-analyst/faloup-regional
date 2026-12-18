@@ -1,9 +1,15 @@
 <?php
+require_once __DIR__.'/booking.php';
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
 });
 add_action('template_redirect', function () {
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    if (in_array($path, ['/uk/book-demo/', '/eu/book-demo/'], true)) {
+        wp_safe_redirect(home_url(str_replace('/book-demo/', '/book-call/', $path)), 301);
+        exit;
+    }
     if (is_admin() || ($_SERVER['REQUEST_URI'] ?? '') !== '/') return;
     $country = $_SERVER['HTTP_CF_IPCOUNTRY'] ?? '';
     $eu = explode(' ', 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE');
@@ -18,8 +24,8 @@ add_filter('language_attributes', function ($attributes) {
     return preg_replace('/lang="[^"]+"/', 'lang="'.$language.'"', $attributes);
 });
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.8');
-    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '2.8', true);
+    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.9.2');
+    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '2.9.2', true);
 });
 add_filter('elementor/image_size/get_attachment_image_html', function ($html) {
     if (str_contains($html, 'answer-fern-hero.webp')) {
@@ -106,5 +112,5 @@ add_shortcode('fern_call_calculator', function ($attributes) {
     $symbol = $region === 'eu' ? '€' : '£';
     $pay = get_post_meta(get_queried_object_id(), '_answerfern_pay_rate', true) ?: ($region === 'eu' ? '0.025' : '0.021');
     $starter = get_post_meta(get_queried_object_id(), '_answerfern_starter_rate', true) ?: ($region === 'eu' ? '0.017' : '0.015');
-    return '<div class="fern-call-calculator" data-pay="'.$pay.'" data-starter="'.$starter.'" data-currency="'.$symbol.'"><label for="fern-duration-'.$region.'">Connected call length in seconds</label><input id="fern-duration-'.$region.'" type="number" min="1" max="36000" value="120" inputmode="numeric"><div class="fern-calculator-results"><p><span>Pay as you go</span><strong data-result="pay" aria-live="polite">—</strong></p><p><span>Starter usage</span><strong data-result="starter" aria-live="polite">—</strong></p></div><small>AI voice usage only. Other charges and applicable tax are excluded.</small></div>';
+    return '<div class="fern-call-calculator" data-pay="'.$pay.'" data-starter="'.$starter.'" data-currency="'.$symbol.'"><label for="fern-duration-'.$region.'">Connected call length in seconds</label><input id="fern-duration-'.$region.'" type="number" min="1" max="36000" value="120" inputmode="numeric"><div class="fern-calculator-results"><p><span>Pay as you go</span><strong data-result="pay" aria-live="polite">Calculating</strong></p><p><span>Starter usage</span><strong data-result="starter" aria-live="polite">Calculating</strong></p></div><small>AI voice usage only. Other charges and applicable tax are excluded.</small></div>';
 });

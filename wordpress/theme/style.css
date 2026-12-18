@@ -1,6 +1,6 @@
 /*
 Theme Name: Answer Fern
-Version: 2.8.0
+Version: 2.9.2
 Requires PHP: 8.1
 */
 body{margin:0;font-family:Arial,sans-serif}
@@ -277,3 +277,113 @@ body .elementor .fern-hero .fern-secondary .elementor-button{border:0;border-rad
  body .elementor .fern-hero .fern-visual{height:auto;min-height:0}
  body .elementor .fern-hero .fern-hero-actions{gap:18px}
 }
+
+/* Answer Fern wordmark, type and page rhythm. */
+@font-face{font-family:"Fern Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url("assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2") format("woff2")}
+body,body .elementor .elementor-widget-text-editor,body .elementor .elementor-heading-title,body .elementor .elementor-button,.fern-menu-button{font-family:"Fern Sans",system-ui,sans-serif}
+body .elementor .elementor-heading-title{font-weight:700;letter-spacing:-.045em;line-height:1.12;overflow-wrap:normal}
+body .elementor .elementor-widget-text-editor{line-height:1.6}
+body .elementor .fern-brand{margin-right:auto}
+.fern-wordmark{display:inline-flex;align-items:center;gap:.48em;color:var(--mint);font-size:clamp(20px,1.7vw,27px);font-weight:750;letter-spacing:-.055em;line-height:1.1;text-decoration:none;white-space:nowrap}
+.fern-wordmark:hover{color:#c5f8d8}
+body .elementor .fern-header .fern-wordmark,body .elementor .fern-footer .fern-wordmark{color:var(--mint)!important}
+body .elementor .fern-header .fern-wordmark:hover,body .elementor .fern-footer .fern-wordmark:hover{color:#c5f8d8!important}
+.fern-mark{position:relative;display:inline-block;width:.85em;height:.85em;color:currentColor;flex:none}
+.fern-mark::before,.fern-mark::after{content:"";position:absolute;background:currentColor}
+.fern-mark::before{inset:0 0 .34em .26em;border-radius:100% 0}
+.fern-mark::after{inset:.29em .34em 0 0;border-radius:0 100%}
+body .elementor .fern-footer .fern-wordmark{font-size:clamp(35px,3.3vw,54px)}
+body .elementor .fern-header .fern-brand .elementor-widget-container,body .elementor .fern-footer .fern-brand .elementor-widget-container{display:flex;align-items:center}
+
+/* The recorded call follows the approved site's audio layout. */
+body .elementor .fern-home-2>.e-con-inner>.elementor-widget-heading:first-child{grid-column:1/7;grid-row:1}
+body .elementor .fern-home-2>.e-con-inner>.elementor-widget-text-editor:nth-child(2){grid-column:1/7;grid-row:2}
+body .elementor .fern-home-2>.e-con-inner>.fern-audio-widget{grid-column:8/13;grid-row:1/span 2;margin:0}
+body .elementor .fern-page-section>.e-con-inner>.fern-audio-widget{grid-column:1/-1;margin-top:32px}
+.fern-call-listen{display:flex;flex-direction:column;gap:20px;min-height:410px;padding:clamp(28px,3.3vw,48px);border-radius:28px;background:#162b2d;color:#fff;box-shadow:0 24px 50px #09252e16}
+.fern-call-top{display:flex;justify-content:space-between;gap:16px;align-items:center;color:#c2ddd4;font-size:13px}
+.fern-call-status{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font-weight:750;text-transform:uppercase;letter-spacing:.08em}
+.fern-call-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.fern-call-listen h3{margin:8px 0 0;color:#fff;font-size:clamp(30px,3vw,44px);line-height:1.12;letter-spacing:-.04em}
+.fern-call-listen>p{max-width:42ch;margin:0;color:#d5e5df;font-size:16px;line-height:1.55}
+.fern-call-listen audio{width:100%}
+.fern-call-listen.fern-audio-ready audio{display:none}
+.fern-audio-controls{display:flex;align-items:center;gap:14px;margin-top:auto}
+.fern-audio-toggle{width:50px;height:50px;flex:none;border:0;border-radius:50%;background:var(--mint);color:var(--ink);font:700 20px "Fern Sans",sans-serif;cursor:pointer}
+.fern-audio-toggle:hover{background:#c2f4d4}
+.fern-audio-track{position:relative;flex:1;min-width:60px;height:54px}
+.fern-audio-wave{position:absolute;inset:0;display:flex;align-items:center;gap:2px;overflow:hidden;pointer-events:none}
+.fern-audio-wave i{display:block;min-width:2px;flex:1;height:var(--bar-height,30%);border-radius:5px;background:#8fc9ae}
+.fern-audio-wave i.played{background:var(--mint)}
+.fern-audio-track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.fern-audio-time{min-width:78px;color:#c2ddd4;font-variant-numeric:tabular-nums;font-size:12px;text-align:right}
+.fern-call-outcome{display:flex;flex-direction:column;gap:5px;margin-top:10px;padding-top:18px;border-top:1px solid #45645f}
+.fern-call-outcome span{color:var(--mint);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.fern-call-outcome strong{font-size:19px}
+.fern-call-outcome small{color:#c2ddd4;font-size:13px}
+
+/* Let content set the height of each support row. */
+body .elementor .fern-home-3>.e-con-inner>.elementor-widget-heading:first-child{grid-column:1/7;grid-row:1;align-self:start}
+body .elementor .fern-home-3>.e-con-inner>.elementor-widget-text-editor:nth-child(2){grid-column:8/13;grid-row:1;align-self:start}
+body .elementor .fern-home-3>.e-con-inner>.elementor-widget-heading:nth-child(3){grid-column:1/6;grid-row:2;margin-top:35px}
+body .elementor .fern-home-3>.e-con-inner>.elementor-widget-text-editor:nth-child(4){grid-column:1/6;grid-row:3}
+body .elementor .fern-home-3>.e-con-inner>.elementor-widget-heading:nth-child(5){grid-column:8/13;grid-row:2;margin-top:35px}
+body .elementor .fern-home-3>.e-con-inner>.elementor-widget-text-editor:nth-child(6){grid-column:8/13;grid-row:3}
+body .elementor .fern-home-3>.e-con-inner>.elementor-widget-button:nth-child(7){grid-column:1/13;grid-row:4;justify-self:start;margin-top:30px}
+body .elementor .fern-home-3>.e-con-inner>.fern-workflow-visual{grid-column:1/13;grid-row:5;margin-top:50px}
+.fern-workflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:0;list-style:none;border-top:1px solid #789a95;border-bottom:1px solid #789a95}
+.fern-workflow li{display:flex;flex-direction:column;gap:12px;min-height:185px;padding:26px 20px;border-right:1px solid #789a95}
+.fern-workflow li:last-child{border:0}
+.fern-workflow li span{color:var(--mint);font-size:13px;font-weight:700}
+.fern-workflow li strong{color:#fff;font-size:clamp(19px,2vw,27px)}
+.fern-workflow li small{max-width:22ch;color:#d4e8e2;font-size:14px;line-height:1.45}
+
+/* Separate, linked industry panels and a calmer pricing layout. */
+body .elementor .fern-home-5>.e-con-inner>.elementor-widget-heading:first-child{grid-column:1/7;grid-row:1}
+body .elementor .fern-home-5>.e-con-inner>.elementor-widget-text-editor:nth-child(2){grid-column:8/13;grid-row:1}
+body .elementor .fern-home-5>.e-con-inner>.fern-sector-teaser{grid-column:span 4;grid-row:2;display:flex;flex-direction:column;gap:22px;min-height:300px;margin-top:45px;padding:28px;border:1px solid #a6c1b8;border-radius:20px;background:#f7f7ef}
+body .elementor .fern-home-5 .fern-sector-teaser .elementor-widget{width:auto}
+body .elementor .fern-home-5 .fern-sector-teaser .elementor-widget-button{margin-top:auto}
+body .elementor .fern-home-5>.e-con-inner>.elementor-widget-button:last-child{grid-column:1/13;grid-row:3;justify-self:start;margin-top:28px}
+body .elementor .fern-industry-list>.e-con-inner>.fern-industry-item{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;min-height:270px;padding:28px 24px 70px;border:1px solid #c1d7cb;border-radius:20px;background:var(--ivory);transition:transform .2s,box-shadow .2s}
+body .elementor .fern-industry-list .fern-industry-item:hover{transform:translateY(-4px);box-shadow:0 16px 36px #09252e16}
+body .elementor .fern-industry-list .fern-industry-item>.elementor-widget-html{position:absolute;inset:0;width:100%;height:100%}
+body .elementor .fern-industry-list .fern-industry-item>.elementor-widget-html .elementor-widget-container{height:100%}
+.fern-card-overlay{position:absolute;inset:0;display:flex;align-items:end;padding:24px;color:var(--ink);font-size:14px;font-weight:700;text-decoration:none}
+.fern-card-overlay span{border-bottom:1px solid currentColor}
+.elementor-editor-active .fern-card-overlay{pointer-events:none}
+body .elementor .fern-pricing-plan{padding-top:30px;padding-bottom:30px}
+body .elementor .fern-pricing-plan>.e-con-inner{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px 65px;min-height:310px;border:1px solid #d0ded4}
+body .elementor .fern-pricing-plan>.e-con-inner>.elementor-widget-heading:first-child{grid-column:1;grid-row:1/span 3}
+body .elementor .fern-pricing-plan>.e-con-inner>.elementor-widget-text-editor:nth-child(2){grid-column:2;grid-row:1}
+body .elementor .fern-pricing-plan>.e-con-inner>.elementor-widget-text-editor:nth-child(3){grid-column:2;grid-row:2}
+body .elementor .fern-pricing-plan>.e-con-inner>.elementor-widget-button:last-child{grid-column:2;grid-row:3}
+@media(max-width:900px){body .elementor .fern-home-3>.e-con-inner{display:flex;flex-direction:column;gap:24px}body .elementor .fern-home-3>.e-con-inner>*{margin:0!important;width:100%}body .elementor .fern-home-2>.e-con-inner{display:flex;flex-direction:column;gap:25px}body .elementor .fern-home-2>.e-con-inner>*{width:100%}body .elementor .fern-home-5>.e-con-inner{display:grid;grid-template-columns:1fr 1fr}body .elementor .fern-home-5>.e-con-inner>.elementor-widget-heading:first-child,body .elementor .fern-home-5>.e-con-inner>.elementor-widget-text-editor:nth-child(2),body .elementor .fern-home-5>.e-con-inner>.elementor-widget-button:last-child{grid-column:1/-1;grid-row:auto}body .elementor .fern-home-5>.e-con-inner>.fern-sector-teaser{grid-column:auto;grid-row:auto;margin-top:10px}}
+@media(max-width:650px){.fern-call-listen{min-height:0;padding:26px}.fern-call-top{flex-wrap:wrap}.fern-audio-time{min-width:66px}.fern-workflow{grid-template-columns:1fr 1fr}.fern-workflow li{min-height:155px;padding:20px 14px;border-bottom:1px solid #789a95}.fern-workflow li:nth-child(2){border-right:0}body .elementor .fern-home-5>.e-con-inner{display:flex;flex-direction:column}body .elementor .fern-home-5>.e-con-inner>.fern-sector-teaser{min-height:230px;margin:0}body .elementor .fern-pricing-plan>.e-con-inner{display:flex;flex-direction:column;min-height:0;gap:18px}}
+
+/* Booking and editor access remain inside the branded site. */
+body .elementor .fern-booking-section>.e-con-inner,body .elementor .fern-login-section>.e-con-inner{display:block;max-width:980px}
+.fern-booking{width:100%}
+.fern-booking-heading{max-width:680px;margin-bottom:40px}
+.fern-booking-heading>span{color:#33755a;font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.fern-booking-heading h2{margin:12px 0 18px;font-size:clamp(36px,5vw,64px);line-height:1.08;letter-spacing:-.05em}
+.fern-booking-heading p{max-width:55ch;margin:0;color:#34545a;font-size:18px;line-height:1.55}
+.fern-booking iframe{width:100%;min-height:690px;border:1px solid #b7d4c4;border-radius:20px;background:#fff}
+.fern-booking>p>a{display:inline-block;margin-top:18px;color:var(--ink);font-weight:700;text-underline-offset:4px}
+.fern-booking-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:clamp(25px,4vw,50px);border:1px solid #c1d7cb;border-radius:24px;background:var(--ivory)}
+.fern-booking-form label{display:flex;flex-direction:column;gap:8px;color:var(--ink);font-size:15px;font-weight:700}
+.fern-booking-form input,.fern-booking-form select,.fern-booking-form textarea,.fern-team-login input{width:100%;min-height:50px;padding:12px 14px;border:1px solid #91afa4;border-radius:9px;background:#fff;color:var(--ink);font:500 16px "Fern Sans",system-ui,sans-serif}
+.fern-booking-form label:has(textarea),.fern-booking-form .fern-booking-small{grid-column:1/-1}
+.fern-booking-form textarea{min-height:120px;resize:vertical}
+.fern-booking-form button,.fern-team-login input[type=submit],.fern-team-login a{justify-self:start;align-self:start;display:inline-flex;align-items:center;min-height:50px;padding:13px 24px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:700 15px "Fern Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.fern-booking-small{margin:0;color:#4e6864;font-size:13px;line-height:1.45}
+.fern-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.fern-booking-success,.fern-booking-error{padding:16px 20px;border-radius:10px;font-weight:700}
+.fern-booking-success{background:#ddf2e5;color:#17543d}
+.fern-booking-error{background:#fff0e9;color:#813c1d}
+.fern-team-login{max-width:560px;padding:clamp(25px,4vw,50px);border:1px solid #c1d7cb;border-radius:22px;background:var(--ivory)}
+.fern-team-login h2{margin:0 0 12px;font-size:35px;letter-spacing:-.04em}
+.fern-team-login p{line-height:1.55}
+.fern-team-login form p{margin:20px 0}
+.fern-team-login label{display:block;font-weight:700}
+@media(max-width:650px){.fern-booking-form{grid-template-columns:1fr}.fern-booking-form label:has(textarea),.fern-booking-form .fern-booking-small{grid-column:1}.fern-booking iframe{min-height:600px}}
