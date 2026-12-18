@@ -10,7 +10,9 @@ function fern_template($slug) {
     $post = get_page_by_path($slug, OBJECT, 'elementor_library');
     if ($post && class_exists('Elementor\\Plugin')) echo \Elementor\Plugin::instance()->frontend->get_builder_content_for_display($post->ID, true);
 }
+echo '<div class="fern-site-header">';
 fern_template('fern-header-' . $region);
+echo '</div>';
 while (have_posts()) { the_post(); the_content(); }
 fern_template('fern-footer-' . $region);
 wp_footer(); ?></body></html>

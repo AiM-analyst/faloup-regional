@@ -28,6 +28,29 @@ function af_audio_card($region) {
     $file = $region === 'eu' ? 'booking-eu.mp3' : 'booking-uk.mp3';
     return af_html('<div class="fern-call-listen"><div class="fern-call-top"><span class="fern-call-status">Recorded call</span></div><h3>Hear Fern handle a booking</h3><p>Oliver asks to move an appointment. Listen to how Fern confirms the new time and hands the detail to the team.</p><audio controls preload="metadata" src="'.esc_url(get_stylesheet_directory_uri().'/assets/'.$file).'">Your browser does not support audio playback.</audio><div class="fern-audio-controls"><button type="button" class="fern-audio-toggle" aria-label="Play recorded call">▶</button><div class="fern-audio-track"><div class="fern-audio-wave" aria-hidden="true"></div><input type="range" min="0" max="100" value="0" aria-label="Seek recorded call"></div><span class="fern-audio-time">0:00 / 0:00</span></div><div class="fern-call-outcome"><span>Handled outcome</span><strong>Appointment moved to Thursday</strong><small>Confirmed and shared with the team</small></div></div>','fern-audio-widget');
 }
+function af_icon($name) {
+    $paths = [
+        'phone'=>'<path d="M5 4h3l1.5 4-2 1.7a15 15 0 0 0 6.8 6.8l1.7-2L20 16v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
+        'question'=>'<path d="M12 17h.01M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1 .8-1.6 1.2-1.6 2.6v.5"/><circle cx="12" cy="12" r="9"/>',
+        'route'=>'<path d="M4 5h8a4 4 0 0 1 4 4v1M4 19h8a4 4 0 0 0 4-4v-1M16 10l3 3-3 3"/>',
+        'note'=>'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+        'calendar'=>'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15l2 2 5-5"/>',
+        'medical'=>'<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7Z"/>',
+        'briefcase'=>'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+        'home'=>'<path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM9 21v-7h6v7"/>',
+    ];
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$paths[$name].'</svg>';
+}
+function af_scenarios($region) {
+    $postcode = $region === 'eu' ? 'location' : 'postcode';
+    return '<div class="fern-scenario-grid" aria-label="Example call paths">'
+      .'<article class="fern-scenario"><div class="fern-scenario-top">'.af_icon('phone').'<span>Support call</span></div><blockquote>“Are you open on Saturday?”</blockquote><ol><li>'.af_icon('question').'<div><strong>Fern checks</strong><span>Your approved opening hours</span></div></li><li>'.af_icon('route').'<div><strong>Fern answers</strong><span>The caller hears the right hours</span></div></li><li>'.af_icon('note').'<div><strong>Your team sees</strong><span>A clear record of the call</span></div></li></ol></article>'
+      .'<article class="fern-scenario"><div class="fern-scenario-top">'.af_icon('phone').'<span>New enquiry</span></div><blockquote>“Could you send me a quote?”</blockquote><ol><li>'.af_icon('question').'<div><strong>Fern asks</strong><span>What is needed, where and when</span></div></li><li>'.af_icon('route').'<div><strong>Fern routes</strong><span>Using the rules you set</span></div></li><li>'.af_icon('note').'<div><strong>Sales receives</strong><span>A callback note with the '.$postcode.'</span></div></li></ol></article></div>';
+}
+function af_handover_note($region) {
+    $place = $region === 'eu' ? 'Dublin 2' : 'SW1A';
+    return '<div class="fern-example-note"><div class="fern-example-note-head">'.af_icon('note').'<span>Example call note</span><small>For your team</small></div><dl><div><dt>Caller needs</dt><dd>Appointment moved to Thursday</dd></div><div><dt>Confirmed</dt><dd>Thursday, 4:30 pm · '.$place.'</dd></div><div><dt>Next step</dt><dd>Update the diary and send confirmation</dd></div></dl><span class="fern-example-note-foot">A useful handover, without a second conversation.</span></div>';
+}
 function af_block($b) {
     if ($b['type']==='image') return af_widget('image',['image'=>['url'=>get_stylesheet_directory_uri().'/assets/'.basename($b['src']),'id'=>0,'alt'=>$b['alt'] ?? ''], 'image_size'=>'full', 'css_classes'=>'fern-visual']);
     if ($b['type']==='button') return af_button($b['text'],str_starts_with($b['url'],'/') ? home_url($b['url']) : $b['url']);
@@ -41,15 +64,15 @@ function af_save($id, $elements) {
     update_post_meta($id, '_elementor_data', wp_slash(wp_json_encode($elements)));
     update_post_meta($id, '_wp_page_template', 'default');
 }
-function af_page($path, $title, $elements, $description='') {
+function af_page($path, $title, $elements, $description='', $version=15) {
     $existing = get_page_by_path(trim($path,'/'));
     if ($existing) {
         $raw = get_post_meta($existing->ID, '_elementor_data', true);
-        if (!$raw || $raw === '[]' || (int)get_post_meta($existing->ID, '_answerfern_seed_version', true) < 15) {
+        if (!$raw || $raw === '[]' || (int)get_post_meta($existing->ID, '_answerfern_seed_version', true) < $version) {
             wp_update_post(['ID'=>$existing->ID,'post_title'=>$title]);
             af_save($existing->ID, $elements);
             update_post_meta($existing->ID, '_answerfern_description', $description);
-            update_post_meta($existing->ID, '_answerfern_seed_version', 15);
+            update_post_meta($existing->ID, '_answerfern_seed_version', $version);
         }
         return $existing->ID;
     }
@@ -64,7 +87,7 @@ function af_page($path, $title, $elements, $description='') {
     $id = wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>$title,'post_name'=>basename(trim($path,'/')),'post_parent'=>$parent]);
     af_save($id, $elements);
     update_post_meta($id, '_answerfern_description', $description);
-    update_post_meta($id, '_answerfern_seed_version', 15);
+    update_post_meta($id, '_answerfern_seed_version', $version);
     return $id;
 }
 foreach (['uk','eu'] as $region) {
@@ -147,7 +170,12 @@ foreach ($pages as $page) {
       if ($is_home && $index===1 || str_contains($page['path'],'/features/') && $index===1) {
           $widgets=[af_block($blocks[0]),af_block($blocks[1]),af_audio_card($region)];
       }
-      if ($is_home && $index===2) $widgets[]=af_html('<ol class="fern-workflow" aria-label="Call workflow"><li><span>01</span><strong>Listen</strong><small>Understand the caller’s request.</small></li><li><span>02</span><strong>Clarify</strong><small>Ask only for the details needed.</small></li><li><span>03</span><strong>Route</strong><small>Follow your approved rules.</small></li><li><span>04</span><strong>Close the loop</strong><small>Share the outcome with your team.</small></li></ol>','fern-workflow-visual');
+      if ($is_home && $index===2) {
+          $widgets=[af_heading('See how a call moves forward.','h2'),af_text('Fern asks what matters, follows your rules and leaves a clear next step.'),af_html(af_scenarios($region),'fern-scenario-widget'),af_button('Explore features',home_url('/'.$region.'/features/'))];
+      }
+      if ($is_home && $index===3) {
+          $widgets=[af_heading('A handover your team can use.','h2'),af_text('The caller’s request, confirmed details and next step arrive together.'),af_block($blocks[2]),af_html(af_handover_note($region),'fern-example-widget'),af_button('Explore handover',home_url('/'.$region.'/handover/'))];
+      }
       if (str_contains($page['path'],'/try-fern/') && str_starts_with($blocks[0]['text'] ?? '', 'A follow-up visit')) {
           $file=$region==='eu' ? 'booking-eu.mp3' : 'booking-uk.mp3';
           $widgets[]=af_html('<div class="fern-sample-player"><span>Recorded '.strtoupper($region).' example</span><h3>Listen to the booking call</h3><audio controls preload="none" src="'.esc_url(get_stylesheet_directory_uri().'/assets/'.$file).'">Your browser does not support audio playback.</audio><p>For a call using your own greeting and rules, book a call with our team.</p></div>','fern-sample-widget');
@@ -158,7 +186,7 @@ foreach ($pages as $page) {
           $sector_slugs=['healthcare','professional-services','home-services'];
           $sector_widgets=[af_block($blocks[0]),af_block($blocks[1])];
           for ($i=0;$i<3;$i++) {
-              $children=[af_block($blocks[2+$i*2]),af_block($blocks[3+$i*2]),af_button('Explore this industry',home_url('/'.$region.'/industry/'.$sector_slugs[$i].'/'))];
+              $children=[af_html('<span class="fern-sector-icon">'.af_icon(['medical','briefcase','home'][$i]).'</span>'),af_block($blocks[2+$i*2]),af_block($blocks[3+$i*2]),af_button('Explore this industry',home_url('/'.$region.'/industry/'.$sector_slugs[$i].'/'))];
               $sector_widgets[]=af_container($children,'fern-sector-teaser',false);
           }
           $sector_widgets[]=af_button('Explore all industries',home_url('/'.$region.'/industry/'));
@@ -184,7 +212,7 @@ foreach ($pages as $page) {
         $region=trim($page['path'],'/');
         $containers[]=af_container([af_heading('Never leave a caller waiting.','h2'),af_text('Let Fern answer, clarify and hand over the next step while your team stays focused.'),af_button('Book a call',home_url('/'.$region.'/book-call/'))],'fern-final-cta');
     }
-    af_page($page['path'],af_copy($page['title']),$containers,af_copy($page['description']));
+    af_page($page['path'],af_copy($page['title']),$containers,af_copy($page['description']),$is_home ? 16 : 15);
 }
 flush_rewrite_rules();
 WP_CLI::success('Regional pages and Elementor templates created.');

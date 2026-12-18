@@ -60,7 +60,7 @@ def export_page(url, output, pending):
     if leaf in LEGAL:
         regions = [element for element in soup.body.find_all(recursive=False)
                    if "elementor" in element.get("class", [])]
-        if len(regions) != 3:
+        if len(regions) not in (2, 3):
             raise SystemExit(f"Unexpected legal page structure: {path}")
         placeholder = soup.new_tag("main", attrs={"style": "max-width:980px;margin:100px auto;padding:0 24px;min-height:35vh"})
         heading = soup.new_tag("h1")
@@ -69,7 +69,7 @@ def export_page(url, output, pending):
         paragraph.string = "The UK and EU legal pages will be published after approval."
         placeholder.append(heading)
         placeholder.append(paragraph)
-        regions[1].replace_with(placeholder)
+        regions[1 if len(regions) == 3 else 0].replace_with(placeholder)
         for meta in soup.find_all("meta"):
             if meta.get("name", "").lower() == "description" or meta.get("property", "").lower() == "og:description":
                 meta["content"] = "Legal text is under review."
