@@ -18,8 +18,8 @@ add_filter('language_attributes', function ($attributes) {
     return preg_replace('/lang="[^"]+"/', 'lang="'.$language.'"', $attributes);
 });
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.7');
-    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '2.7', true);
+    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.8');
+    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '2.8', true);
 });
 add_filter('elementor/image_size/get_attachment_image_html', function ($html) {
     if (str_contains($html, 'answer-fern-hero.webp')) {

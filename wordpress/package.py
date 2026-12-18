@@ -5,6 +5,14 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT.parent / "source" / "public" / "assets"
+THEME_ASSETS = (
+    "answer-fern-handover.png",
+    "answer-fern-hero.webp",
+    "answer-fern-icon.png",
+    "answer-fern-social.png",
+    "booking-eu.mp3",
+    "booking-uk.mp3",
+)
 OUT = ROOT / "build"
 OUT.mkdir(exist_ok=True)
 
@@ -13,9 +21,8 @@ with ZipFile(theme_zip, "w", ZIP_DEFLATED) as archive:
     for path in sorted((ROOT / "theme").rglob("*")):
         if path.is_file() and path.name != ".DS_Store":
             archive.write(path, "answerfern/" + path.relative_to(ROOT / "theme").as_posix())
-    for path in sorted(ASSETS.rglob("*")):
-        if path.is_file() and path.name != ".DS_Store":
-            archive.write(path, "answerfern/assets/" + path.relative_to(ASSETS).as_posix())
+    for name in THEME_ASSETS:
+        archive.write(ASSETS / name, "answerfern/assets/" + name)
 
 seed_zip = OUT / "answerfern-import.zip"
 with ZipFile(seed_zip, "w", ZIP_DEFLATED) as archive:
