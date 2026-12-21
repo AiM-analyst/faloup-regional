@@ -1,0 +1,17 @@
+name = "answerfern-voice-api"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "LIMITS"
+class_name = "VoiceLimits"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VoiceLimits"]
+
+[vars]
+ALLOWED_ORIGINS = "https://answerfern-review.faloup-regional.pages.dev,http://127.0.0.1:8765,http://localhost:8765"
+MAX_DAILY_SESSIONS = "30"
+MAX_HOURLY_SESSIONS = "3"
+SESSION_SECONDS = "180"

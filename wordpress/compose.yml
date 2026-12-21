@@ -10,6 +10,7 @@ services:
       - db:/var/lib/mysql
   wordpress:
     image: wordpress:php8.3-apache
+    env_file: ../.env
     ports:
       - "127.0.0.1:8765:80"
     environment: &wp_env
@@ -18,25 +19,34 @@ services:
       WORDPRESS_DB_USER: answerfern
       WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-answerfern-local-dev}
       ANSWERFERN_LOCAL_TURNSTILE_TEST: '1'
+      WP_ENVIRONMENT_TYPE: local
+      ANSWERFERN_VOICE_API_URL: https://answerfern-voice-api.abdullah-iyandamusa-c8a.workers.dev
     volumes:
       - wp:/var/www/html
       - ./theme:/var/www/html/wp-content/themes/answerfern
+      - ./voice:/var/www/html/wp-content/plugins/answerfern-voice-experience
+      - ./voice/tools/import-media.php:/voice-import.php:ro
       - ./seed.php:/seed.php:ro
       - ./seed-journey.php:/seed-journey.php:ro
       - ./seed-refinement.php:/seed-refinement.php:ro
+      - ./seed-voice.php:/seed-voice.php:ro
       - ./migrate-classes.php:/migrate-classes.php:ro
       - ./content.json:/content.json:ro
       - ../source/public/assets:/var/www/html/wp-content/themes/answerfern/assets:ro
   cli:
     image: wordpress:cli-php8.3
+    env_file: ../.env
     user: "33:33"
     environment: *wp_env
     volumes:
       - wp:/var/www/html
       - ./theme:/var/www/html/wp-content/themes/answerfern
+      - ./voice:/var/www/html/wp-content/plugins/answerfern-voice-experience
+      - ./voice/tools/import-media.php:/voice-import.php:ro
       - ./seed.php:/seed.php:ro
       - ./seed-journey.php:/seed-journey.php:ro
       - ./seed-refinement.php:/seed-refinement.php:ro
+      - ./seed-voice.php:/seed-voice.php:ro
       - ./migrate-classes.php:/migrate-classes.php:ro
       - ./content.json:/content.json:ro
       - ../source/public/assets:/var/www/html/wp-content/themes/answerfern/assets:ro

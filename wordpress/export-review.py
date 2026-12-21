@@ -7,6 +7,7 @@ from urllib.request import urlopen
 from xml.etree import ElementTree
 import argparse
 import re
+import os
 
 from bs4 import BeautifulSoup
 
@@ -41,7 +42,7 @@ def export_page(url, output, pending):
     path = urlsplit(url).path
     soup = BeautifulSoup(read(url), "html.parser")
     for tag in list(soup.find_all("script")):
-        if tag.get("id") != "answerfern-interactions-js":
+        if tag.get("id") not in {"answerfern-interactions-js", "answerfern-voice-js"}:
             tag.decompose()
     for tag in list(soup.find_all("link")):
         rel = tag.get("rel", [])
@@ -84,6 +85,14 @@ def export_page(url, output, pending):
             form.insert_before(note)
         for turnstile in soup.select(".fern-booking-turnstile"):
             turnstile.decompose()
+
+    for trial in soup.select("[data-af-voice]"):
+        trial["data-api"] = "https://answerfern-voice-api.abdullah-iyandamusa-c8a.workers.dev"
+    if os.environ.get("ANSWERFERN_AUDIO_RIGHTS_CONFIRMED") != "1":
+        for player in soup.select(".afv-player"):
+            note = soup.new_tag("p", attrs={"class": "afv-note"})
+            note.string = "The recording is awaiting publication approval."
+            player.replace_with(note)
 
     for tag in soup.find_all(True):
         for key in ("href", "src", "poster", "data-src", "srcset", "value"):

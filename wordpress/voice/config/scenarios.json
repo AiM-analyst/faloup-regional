@@ -1,0 +1,802 @@
+{
+  "appointment-uk": {
+    "id": "appointment",
+    "region": "uk",
+    "file": "fern-uk-appointment-reschedule.mp3",
+    "title": "Appointment booking",
+    "industry": "Healthcare",
+    "workflow": "appointment",
+    "customer": "Maya",
+    "outcome": "Appointment confirmed — Thursday, 4:30 pm.",
+    "turns": [
+      {
+        "speaker": "Maya",
+        "text": "Hi, I'd like to rearrange my dental appointment, please."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. I have Thursday at half past ten available. Would that suit you?"
+      },
+      {
+        "speaker": "Maya",
+        "text": "I'm working then. Is there anything a little later?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Let me check the diary. I also have Thursday at half past four available. Would that work for you?"
+      },
+      {
+        "speaker": "Maya",
+        "text": "Yes, that's perfect."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Lovely. Your appointment is confirmed for Thursday at half past four. Is there anything else I can help you with?"
+      },
+      {
+        "speaker": "Maya",
+        "text": "No, that's everything. Thank you."
+      },
+      {
+        "speaker": "Fern",
+        "text": "You're welcome. Have a lovely day."
+      }
+    ]
+  },
+  "appointment-eu": {
+    "id": "appointment",
+    "region": "eu",
+    "file": "fern-eu-appointment-reschedule.mp3",
+    "title": "Appointment booking",
+    "industry": "Healthcare",
+    "workflow": "appointment",
+    "customer": "Maya",
+    "outcome": "Appointment confirmed — Thursday, 16:30.",
+    "turns": [
+      {
+        "speaker": "Maya",
+        "text": "Hello, I would like to reschedule my dental appointment."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Thursday at ten thirty is available. Would that work for you?"
+      },
+      {
+        "speaker": "Maya",
+        "text": "I am working at that time. Is there a later appointment?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Let me check the calendar. Thursday at sixteen thirty is also available. Would that work for you?"
+      },
+      {
+        "speaker": "Maya",
+        "text": "Yes, that works for me."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Your appointment is confirmed for Thursday at sixteen thirty. Is there anything else I can help you with?"
+      },
+      {
+        "speaker": "Maya",
+        "text": "No, thank you."
+      },
+      {
+        "speaker": "Fern",
+        "text": "You're welcome. Have a good day."
+      }
+    ]
+  },
+  "support": {
+    "id": "support",
+    "region": "uk",
+    "file": "fern-uk-customer-support.mp3",
+    "title": "Customer support",
+    "industry": "Retail",
+    "workflow": "support",
+    "customer": "Daniel",
+    "outcome": "Customer question resolved.",
+    "turns": [
+      {
+        "speaker": "Daniel",
+        "text": "Hi, I was wondering if you're open on Saturday."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Certainly. Our collection desk is open on Saturdays from nine in the morning until one in the afternoon."
+      },
+      {
+        "speaker": "Daniel",
+        "text": "Great. Do I need to book before coming in?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "No appointment is needed for collections. Please bring your order reference and a form of identification."
+      },
+      {
+        "speaker": "Daniel",
+        "text": "Brilliant. I'll come in around eleven."
+      },
+      {
+        "speaker": "Fern",
+        "text": "That sounds fine. Is there anything else I can help you with?"
+      },
+      {
+        "speaker": "Daniel",
+        "text": "No, that's all. Cheers."
+      },
+      {
+        "speaker": "Fern",
+        "text": "You're welcome. Thank you for calling."
+      }
+    ]
+  },
+  "handover": {
+    "id": "handover",
+    "region": "uk",
+    "file": "fern-uk-engineer-callback.mp3",
+    "title": "Engineer callback",
+    "industry": "Home services",
+    "workflow": "handover",
+    "customer": "James",
+    "outcome": "Callback requested — after 4 pm.",
+    "turns": [
+      {
+        "speaker": "James",
+        "text": "Hello, my boiler has stopped working. Could I speak to one of your engineers?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. May I take your name and postcode first?"
+      },
+      {
+        "speaker": "James",
+        "text": "It's James Wilson. My postcode is BS1 4ST."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Thank you, James. Let me check whether an engineer is available."
+      },
+      {
+        "speaker": "James",
+        "text": "Sure."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Our engineers are currently helping other customers. Would you like someone to ring you back?"
+      },
+      {
+        "speaker": "James",
+        "text": "Yes, please. I'm available after four this afternoon."
+      },
+      {
+        "speaker": "Fern",
+        "text": "I've recorded your request for a callback after four. I'll pass the details to the service team."
+      },
+      {
+        "speaker": "James",
+        "text": "That's great. Thank you."
+      },
+      {
+        "speaker": "Fern",
+        "text": "You're welcome, James."
+      }
+    ]
+  },
+  "sales": {
+    "id": "sales",
+    "region": "both",
+    "file": "fern-manufacturing-sales-enquiry.mp3",
+    "title": "Sales enquiry",
+    "industry": "Manufacturing",
+    "workflow": "sales",
+    "customer": "Oliver",
+    "outcome": "Qualified sales enquiry.",
+    "turns": [
+      {
+        "speaker": "Oliver",
+        "text": "Good morning. I'm looking for a quotation for two hundred and fifty mounting brackets."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Certainly. Do you have a preferred material or specification?"
+      },
+      {
+        "speaker": "Oliver",
+        "text": "Stainless steel, ideally. We would need them delivered next month."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Thank you. Is this a new order or a repeat order?"
+      },
+      {
+        "speaker": "Oliver",
+        "text": "A new order. We're comparing a few suppliers at the moment."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Understood. I'll record the quantity, material and delivery requirements for our sales team. When would be a convenient time for them to contact you?"
+      },
+      {
+        "speaker": "Oliver",
+        "text": "Any time after three tomorrow."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Thank you. I've recorded your preferred callback time. The sales team can review your requirements before getting in touch."
+      }
+    ]
+  },
+  "outbound": {
+    "id": "outbound",
+    "region": "both",
+    "file": "fern-outbound-enquiry-followup.mp3",
+    "title": "Outbound follow-up",
+    "industry": "Home services",
+    "workflow": "sales",
+    "customer": "Emily",
+    "outcome": "Callback requested — after 16:00.",
+    "turns": [
+      {
+        "speaker": "Fern",
+        "text": "Hello, is that Emily Clarke?"
+      },
+      {
+        "speaker": "Emily",
+        "text": "Yes, speaking."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Hello Emily. This is Fern calling on behalf of Westbrook Heating. You recently requested a quotation for an installation. Is now a convenient time to speak?"
+      },
+      {
+        "speaker": "Emily",
+        "text": "I've only got a minute."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Would you prefer someone from the installation team to call you later?"
+      },
+      {
+        "speaker": "Emily",
+        "text": "Yes, after four would be better."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Thank you. I'll record your preference for a callback after four this afternoon."
+      },
+      {
+        "speaker": "Emily",
+        "text": "Perfect, thank you."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Thank you for your time. Goodbye."
+      }
+    ]
+  },
+  "multilingual": {
+    "id": "multilingual",
+    "region": "both",
+    "file": "fern-multilingual-english-french.mp3",
+    "title": "Multilingual conversation",
+    "industry": "Property",
+    "workflow": "multilingual",
+    "customer": "Sofia",
+    "outcome": "Property viewing requested — Friday afternoon.",
+    "turns": [
+      {
+        "speaker": "Sofia",
+        "text": "Hello, I'd like to arrange a property viewing."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Which property are you interested in?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Could we continue in French?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Bien sûr. Quel logement souhaitez-vous visiter ?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "L'appartement de deux chambres."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Très bien. Quel jour vous conviendrait pour la visite ?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Vendredi après-midi, si possible."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Merci. Je vais noter votre préférence pour vendredi après-midi."
+      }
+    ]
+  },
+  "declined": {
+    "id": "declined",
+    "region": "both",
+    "file": "fern-callback-declined.mp3",
+    "title": "Callback declined",
+    "industry": "Customer support",
+    "workflow": "handover",
+    "customer": "Customer",
+    "outcome": "Callback declined. No follow-up requested.",
+    "turns": [
+      {
+        "speaker": "Customer",
+        "text": "Could I speak to someone from the support team?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Let me check whether someone is available."
+      },
+      {
+        "speaker": "Customer",
+        "text": "Thank you."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Our support team is currently busy. Would you like someone to call you back?"
+      },
+      {
+        "speaker": "Customer",
+        "text": "No, that's fine. I'll try again later."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Thank you for calling."
+      }
+    ]
+  },
+  "support-eu": {
+    "id": "support",
+    "region": "eu",
+    "file": "fern-eu-customer-support.mp3",
+    "title": "Customer support",
+    "industry": "Retail",
+    "workflow": "support",
+    "customer": "Daniel",
+    "outcome": "Customer question resolved.",
+    "turns": [
+      {
+        "speaker": "Daniel",
+        "text": "Hi, I was wondering if you're open on Saturday."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Certainly. Our collection desk is open on Saturdays from nine in the morning until one in the afternoon."
+      },
+      {
+        "speaker": "Daniel",
+        "text": "Great. Do I need to book before coming in?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "No appointment is needed for collections. Please bring your order reference and a form of identification."
+      },
+      {
+        "speaker": "Daniel",
+        "text": "Great. I will come in around eleven."
+      },
+      {
+        "speaker": "Fern",
+        "text": "That sounds fine. Is there anything else I can help you with?"
+      },
+      {
+        "speaker": "Daniel",
+        "text": "No, that's all. Thank you."
+      },
+      {
+        "speaker": "Fern",
+        "text": "You're welcome. Thank you for calling."
+      }
+    ]
+  },
+  "handover-eu": {
+    "id": "handover",
+    "region": "eu",
+    "file": "fern-eu-engineer-callback.mp3",
+    "title": "Engineer callback",
+    "industry": "Home services",
+    "workflow": "handover",
+    "customer": "James",
+    "outcome": "Callback requested — after 4 pm.",
+    "turns": [
+      {
+        "speaker": "James",
+        "text": "Hello, my boiler has stopped working. Could I speak to one of your engineers?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. May I take your name and postcode first?"
+      },
+      {
+        "speaker": "James",
+        "text": "It's James Wilson. My service location is Rotterdam, 3011."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Thank you, James. Let me check whether an engineer is available."
+      },
+      {
+        "speaker": "James",
+        "text": "Sure."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Our engineers are currently helping other customers. Would you like someone to call you back?"
+      },
+      {
+        "speaker": "James",
+        "text": "Yes, please. I'm available after four this afternoon."
+      },
+      {
+        "speaker": "Fern",
+        "text": "I've recorded your request for a callback after four. I'll pass the details to the service team."
+      },
+      {
+        "speaker": "James",
+        "text": "That's great. Thank you."
+      },
+      {
+        "speaker": "Fern",
+        "text": "You're welcome, James."
+      }
+    ]
+  },
+  "multilingual-german": {
+    "id": "multilingual",
+    "region": "both",
+    "file": "fern-multilingual-english-german.mp3",
+    "title": "Multilingual conversation",
+    "industry": "Property",
+    "workflow": "multilingual",
+    "customer": "Sofia",
+    "outcome": "Property viewing requested — Friday afternoon.",
+    "turns": [
+      {
+        "speaker": "Sofia",
+        "text": "Hello, I'd like to arrange a property viewing."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Which property are you interested in?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Könnten wir auf Deutsch weitersprechen?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Natürlich. Welche Immobilie möchten Sie besichtigen?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Die Wohnung mit zwei Schlafzimmern."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Welcher Tag würde Ihnen für die Besichtigung passen?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Freitagnachmittag, wenn möglich."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Danke. Ich notiere Ihren Wunsch für Freitagnachmittag."
+      }
+    ]
+  },
+  "multilingual-dutch": {
+    "id": "multilingual",
+    "region": "both",
+    "file": "fern-multilingual-english-dutch.mp3",
+    "title": "Multilingual conversation",
+    "industry": "Property",
+    "workflow": "multilingual",
+    "customer": "Sofia",
+    "outcome": "Property viewing requested — Friday afternoon.",
+    "turns": [
+      {
+        "speaker": "Sofia",
+        "text": "Hello, I'd like to arrange a property viewing."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Which property are you interested in?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Kunnen we verder in het Nederlands?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Natuurlijk. Welke woning wilt u bezichtigen?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Het appartement met twee slaapkamers."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Welke dag komt u het beste uit voor de bezichtiging?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Vrijdagmiddag, als dat mogelijk is."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Dank u. Ik noteer uw voorkeur voor vrijdagmiddag."
+      }
+    ]
+  },
+  "sales-eu": {
+    "id": "sales",
+    "region": "eu",
+    "file": "fern-manufacturing-sales-enquiry-eu.mp3",
+    "title": "Sales enquiry",
+    "industry": "Manufacturing",
+    "workflow": "sales",
+    "customer": "Oliver",
+    "outcome": "Qualified sales enquiry.",
+    "turns": [
+      {
+        "speaker": "Oliver",
+        "text": "Good morning. I'm looking for a quotation for two hundred and fifty mounting brackets."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Certainly. Do you have a preferred material or specification?"
+      },
+      {
+        "speaker": "Oliver",
+        "text": "Stainless steel, ideally. We would need them delivered next month."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Thank you. Is this a new order or a repeat order?"
+      },
+      {
+        "speaker": "Oliver",
+        "text": "A new order. We're comparing a few suppliers at the moment."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Understood. I'll record the quantity, material and delivery requirements for our sales team. When would be a convenient time for them to contact you?"
+      },
+      {
+        "speaker": "Oliver",
+        "text": "Any time after three tomorrow."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Thank you. I've recorded your preferred callback time. The sales team can review your requirements before getting in touch."
+      }
+    ]
+  },
+  "outbound-eu": {
+    "id": "outbound",
+    "region": "eu",
+    "file": "fern-outbound-enquiry-followup-eu.mp3",
+    "title": "Outbound follow-up",
+    "industry": "Home services",
+    "workflow": "sales",
+    "customer": "Emily",
+    "outcome": "Callback requested — after 16:00.",
+    "turns": [
+      {
+        "speaker": "Fern",
+        "text": "Hello, is that Emily Clarke?"
+      },
+      {
+        "speaker": "Emily",
+        "text": "Yes, speaking."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Hello Emily. This is Fern calling on behalf of Westbrook Home Services. You recently requested a quotation for an installation. Is now a convenient time to speak?"
+      },
+      {
+        "speaker": "Emily",
+        "text": "I've only got a minute."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Would you prefer someone from the installation team to call you later?"
+      },
+      {
+        "speaker": "Emily",
+        "text": "Yes, after four would be better."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Thank you. I'll record your preference for a callback after four this afternoon."
+      },
+      {
+        "speaker": "Emily",
+        "text": "Perfect, thank you."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Thank you for your time. Goodbye."
+      }
+    ]
+  },
+  "multilingual-eu": {
+    "id": "multilingual",
+    "region": "eu",
+    "file": "fern-multilingual-english-french-eu.mp3",
+    "title": "Multilingual conversation",
+    "industry": "Property",
+    "workflow": "multilingual",
+    "customer": "Sofia",
+    "outcome": "Property viewing requested — Friday afternoon.",
+    "turns": [
+      {
+        "speaker": "Sofia",
+        "text": "Hello, I'd like to arrange a property viewing."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Which property are you interested in?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Could we continue in French?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Bien sûr. Quel logement souhaitez-vous visiter ?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "L'appartement de deux chambres."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Très bien. Quel jour vous conviendrait pour la visite ?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Vendredi après-midi, si possible."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Merci. Je vais noter votre préférence pour vendredi après-midi."
+      }
+    ]
+  },
+  "declined-eu": {
+    "id": "declined",
+    "region": "eu",
+    "file": "fern-callback-declined-eu.mp3",
+    "title": "Callback declined",
+    "industry": "Customer support",
+    "workflow": "handover",
+    "customer": "Customer",
+    "outcome": "Callback declined. No follow-up requested.",
+    "turns": [
+      {
+        "speaker": "Customer",
+        "text": "Could I speak to someone from the support team?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Let me check whether someone is available."
+      },
+      {
+        "speaker": "Customer",
+        "text": "Thank you."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Our support team is currently busy. Would you like someone to call you back?"
+      },
+      {
+        "speaker": "Customer",
+        "text": "No, that's fine. I'll try again later."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Thank you for calling."
+      }
+    ]
+  },
+  "multilingual-german-eu": {
+    "id": "multilingual",
+    "region": "eu",
+    "file": "fern-multilingual-english-german-eu.mp3",
+    "title": "Multilingual conversation",
+    "industry": "Property",
+    "workflow": "multilingual",
+    "customer": "Sofia",
+    "outcome": "Property viewing requested — Friday afternoon.",
+    "turns": [
+      {
+        "speaker": "Sofia",
+        "text": "Hello, I'd like to arrange a property viewing."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Which property are you interested in?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Könnten wir auf Deutsch weitersprechen?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Natürlich. Welche Immobilie möchten Sie besichtigen?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Die Wohnung mit zwei Schlafzimmern."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Welcher Tag würde Ihnen für die Besichtigung passen?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Freitagnachmittag, wenn möglich."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Danke. Ich notiere Ihren Wunsch für Freitagnachmittag."
+      }
+    ]
+  },
+  "multilingual-dutch-eu": {
+    "id": "multilingual",
+    "region": "eu",
+    "file": "fern-multilingual-english-dutch-eu.mp3",
+    "title": "Multilingual conversation",
+    "industry": "Property",
+    "workflow": "multilingual",
+    "customer": "Sofia",
+    "outcome": "Property viewing requested — Friday afternoon.",
+    "turns": [
+      {
+        "speaker": "Sofia",
+        "text": "Hello, I'd like to arrange a property viewing."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Of course. Which property are you interested in?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Kunnen we verder in het Nederlands?"
+      },
+      {
+        "speaker": "Fern",
+        "text": "Natuurlijk. Welke woning wilt u bezichtigen?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Het appartement met twee slaapkamers."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Welke dag komt u het beste uit voor de bezichtiging?"
+      },
+      {
+        "speaker": "Sofia",
+        "text": "Vrijdagmiddag, als dat mogelijk is."
+      },
+      {
+        "speaker": "Fern",
+        "text": "Dank u. Ik noteer uw voorkeur voor vrijdagmiddag."
+      }
+    ]
+  }
+}

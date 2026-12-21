@@ -1,0 +1,14 @@
+.afv-try-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}
+.afv-try-nav a,.afv-trial,.afv-player{border:1px solid #a9c7b8;background:#fff;color:#09252e;border-radius:20px;padding:clamp(18px,3vw,36px)}
+.afv-try-nav a{display:grid;gap:8px;text-decoration:none}.afv-try-nav a:hover,.afv-try-nav a:focus-visible{border-color:#287257}
+.afv-trial,.afv-player{margin:18px 0}.afv-trial label,.afv-recordings>label{display:grid;gap:7px;font-weight:650;margin:12px 0}
+.afv-trial input,.afv-trial textarea,.afv-trial select,.afv-recordings select{width:100%;font:inherit;color:#09252e;background:white;border:1px solid #82a89a;padding:10px;border-radius:9px}
+.afv-options,.afv-actions,.afv-moments{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.afv-options>*{flex:1;min-width:120px}.afv-trial button,.afv-player button,.afv-lab-link a{background:#12343a;color:white;border:0;border-radius:22px;padding:10px 16px;cursor:pointer;font:inherit}
+.afv-trial button[hidden],.afv-trial [hidden],.afv-recordings [hidden]{display:none!important}
+.afv-status{margin:15px 0;font-weight:700}.afv-trial audio,.afv-player audio{width:100%}
+.afv-activity{height:6px;border-radius:8px;background:#abc9ba}.afv-live .afv-activity{background:#287257}.afv-speaking-mode .afv-activity{background:#51c884}
+.afv-speaking{background:#ccebd6;border-radius:6px}.afv-transcript p{padding:5px;line-height:1.5}
+.afv-duration{display:block;margin:10px 0}.afv-note{font-size:14px}.afv-lab-link{margin-top:16px}
+#speak-fern,#listen-fern,#build-fern,#practice-fern{scroll-margin-top:110px}
+@media(max-width:760px){.afv-try-nav{grid-template-columns:1fr 1fr}}@media(max-width:450px){.afv-try-nav{grid-template-columns:1fr}}

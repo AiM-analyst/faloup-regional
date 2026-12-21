@@ -1,0 +1,39 @@
+{
+  "voices": {
+    "fern_uk": "Xb7hH8MSUJpSbSDYk0k2",
+    "fern_eu": "EXAVITQu4vr4xnSDxMaL",
+    "Maya": "pFZP5JQG7iQjIQuC4Bku",
+    "James": "onwK4e9ZLuTAKqWW03F9",
+    "Emily": "hpp4J3VqNfWAUOO0d1Us",
+    "Oliver": "JBFqnCBsd6RMkjVDRZzb",
+    "Sofia": "cgSgspJ2msm6clMCkdW9",
+    "Daniel": "CwhRBWXzGAHq8TQ4Fs17",
+    "Customer": "SAz9YHcvj6GT2YYXdXww",
+    "Fern": "regional"
+  },
+  "regions": {
+    "uk": {
+      "voice": "fern_uk",
+      "language": "en"
+    },
+    "eu": {
+      "voice": "fern_eu",
+      "language": "en"
+    }
+  },
+  "languages": [
+    "en",
+    "fr",
+    "de",
+    "nl"
+  ],
+  "workflows": [
+    "appointment",
+    "support",
+    "sales",
+    "handover",
+    "multilingual",
+    "custom",
+    "outbound"
+  ]
+}

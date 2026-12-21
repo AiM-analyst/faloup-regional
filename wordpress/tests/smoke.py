@@ -21,7 +21,7 @@ with sync_playwright() as pw:
   p.wait_for_url('**/'+('eu' if r=='uk' else 'uk')+'/')
   p.goto(f'{base}/{r}/pricing/',wait_until='domcontentloaded');p.locator('[data-cost="calls"]').fill('2000')
   p.goto(f'{base}/{r}/industry/',wait_until='domcontentloaded');p.locator('[data-industry-search]').fill('healthcare');assert p.locator('[data-industry-card]:visible').count()==1
-  p.goto(f'{base}/{r}/try-fern/',wait_until='domcontentloaded');p.locator('[data-workflow]').select_option('3');p.locator('[data-restart]').click()
+  p.goto(f'{base}/{r}/try-fern/',wait_until='domcontentloaded');p.locator('.fr-try [data-workflow]').select_option('3');p.locator('.fr-try [data-restart]').click()
   p.goto(f'{base}/{r}/book-call/',wait_until='domcontentloaded');assert p.locator('.fr-demo form').count()==1
   print(r,'interactive checks passed',errors)
   p.close()

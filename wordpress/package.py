@@ -27,10 +27,27 @@ with ZipFile(theme_zip, "w", ZIP_DEFLATED) as archive:
 
 seed_zip = OUT / "answerfern-import.zip"
 with ZipFile(seed_zip, "w", ZIP_DEFLATED) as archive:
-    for name in ("seed.php", "seed-journey.php", "seed-refinement.php", "content.json", "README.md", "REFINEMENT-REPORT.md"):
+    for name in ("seed.php", "seed-journey.php", "seed-refinement.php", "seed-voice.php", "content.json", "README.md", "REFINEMENT-REPORT.md"):
         archive.write(ROOT / name, "answerfern-import/" + name)
     for path in sorted((ROOT / "legal-drafts").glob("*.md")):
         archive.write(path, "answerfern-import/legal-drafts/" + path.name)
 
+voice_zip = OUT / "answerfern-voice.zip"
+with ZipFile(voice_zip, "w", ZIP_DEFLATED) as archive:
+    voice_root = ROOT / "voice"
+    files = [voice_root / "answerfern-voice-experience.php"]
+    for folder, patterns in {
+        "includes": ("*.php",),
+        "config": ("*.json", "*.txt"),
+        "assets/css": ("*.css",),
+        "assets/js": ("voice.bundle.js",),
+        "assets/audio": ("*.mp3",),
+    }.items():
+        for pattern in patterns:
+            files.extend((voice_root / folder).glob(pattern))
+    for path in sorted(files):
+        archive.write(path, "answerfern-voice/" + path.relative_to(voice_root).as_posix())
+
+print(voice_zip)
 print(theme_zip)
 print(seed_zip)

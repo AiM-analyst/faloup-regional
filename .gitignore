@@ -7,3 +7,10 @@ __pycache__/
 wordpress/build/*
 !wordpress/build/answerfern-theme.zip
 !wordpress/build/answerfern-import.zip
+node_modules/
+wordpress/voice/.dev.vars*
+wordpress/voice/assets/audio/*
+!wordpress/voice/assets/audio/.gitkeep
+!wordpress/voice/.env.example
+!wordpress/voice/assets/audio/*.mp3
+!wordpress/build/answerfern-voice.zip

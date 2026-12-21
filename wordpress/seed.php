@@ -297,5 +297,6 @@ foreach (['uk','eu'] as $region) {
     }
 }
 require __DIR__.'/seed-refinement.php';
+require __DIR__.'/seed-voice.php';
 flush_rewrite_rules();
 WP_CLI::success('Regional pages and Elementor templates created.');
