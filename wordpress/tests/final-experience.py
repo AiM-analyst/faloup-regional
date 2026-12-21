@@ -6,7 +6,8 @@ def navigate(page,url):
  for attempt in range(3):
   try:
    page.goto(url,wait_until="commit",timeout=60000)
-   page.locator("main").wait_for(timeout=60000)
+   page.wait_for_load_state("domcontentloaded",timeout=60000)
+   page.locator("h1").wait_for(timeout=60000)
    return
   except BrowserTimeout:
    if attempt==2: raise
@@ -17,8 +18,6 @@ with sync_playwright() as p:
  for region in ['uk','eu']:
   for width,height in [(1440,1000),(768,1024),(390,844)]:
    page=browser.new_page(viewport={'width':width,'height':height})
-   if base.startswith('https://'):
-    page.route('**/*',lambda route: route.abort() if not route.request.url.startswith(base) else route.continue_())
    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    navigate(page,f'{base}/{region}/')
    assert 'Your customers call. Your business keeps moving.' in page.locator('h1').inner_text()
