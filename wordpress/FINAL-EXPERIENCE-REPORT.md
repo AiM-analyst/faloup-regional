@@ -91,7 +91,7 @@ Production WordPress hosting, final domain configuration, approved legal and com
 
 The baseline was `b9c2281`, tagged locally as `answerfern-final-iteration-baseline-20261221`. Before modifications, the database and Elementor content were backed up to the private local directory `~/.local/share/answerfern-backups/final-iteration/`. These backups are excluded from Git.
 
-Implementation commit: pending final commit.
+Implementation commit: `0ec612b513af480cab8ba2b59d87160dd2614a85`.
 
 ## Before and after screenshots
 
