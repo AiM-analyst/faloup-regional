@@ -20,7 +20,7 @@ add_action('admin_menu',function(){
     if(isset($input['label'][$r]))$config['labels'][$r]=sanitize_text_field($input['label'][$r]);
    }
    if($tab==='limits'){
-    $config['hourly']=(int)($input['hourly']??3);$config['daily']=(int)($input['daily']??30);
+    $config['enabled']=isset($input['enabled']);$config['hourly']=(int)($input['hourly']??3);$config['daily']=(int)($input['daily']??30);
    }
    if($tab==='regions')$config['workflows']=array_values(array_intersect(afv_config('regions')['workflows'],array_map('sanitize_key',(array)($input['workflows']??[]))));
    $res=wp_remote_post(afv_backend().'/admin/config',['timeout'=>15,'headers'=>['Content-Type'=>'application/json','X-AnswerFern-Proxy'=>$secret],'body'=>wp_json_encode($config)]);
@@ -35,6 +35,16 @@ add_action('admin_menu',function(){
   }
   if(in_array($tab,['connection','diagnostics'],true)){
    echo '<p>Backend: '.esc_html(afv_backend()).'</p><p>Proxy secret: '.(getenv('ANSWERFERN_VOICE_PROXY_SECRET')?'Configured':'Not configured').'</p>';
+   if($tab==='diagnostics' && $secret){
+    $usage=wp_remote_get(afv_backend().'/admin/usage',['timeout'=>10,'headers'=>['X-AnswerFern-Proxy'=>$secret]]);
+    $stats=!is_wp_error($usage)&&wp_remote_retrieve_response_code($usage)===200?json_decode(wp_remote_retrieve_body($usage),true):null;
+    if(isset($stats['days'])){
+     echo '<h3>Voice session reservations</h3><p>UTC daily reservations, including unsuccessful connections. These are not billed minutes.</p><ul>';
+     foreach($stats['days'] as $day)echo '<li>'.esc_html($day['date']).' · '.esc_html($day['reservations']).'</li>';
+     echo '</ul>';
+    }
+    echo '<p><a href="https://elevenlabs.io/app/usage" target="_blank" rel="noopener noreferrer">Check actual usage and billing in ElevenLabs</a></p>';
+   }
    if($tab==='diagnostics' && isset($_POST['afv_check']) && check_admin_referer('afv_diagnostics')){
     $res=wp_remote_get(afv_backend().'/options',['timeout'=>10,'headers'=>['X-AnswerFern-Proxy'=>getenv('ANSWERFERN_VOICE_PROXY_SECRET')?:'']]);
     echo '<p>'.(is_wp_error($res)?'Connection failed.':'Backend HTTP status: '.esc_html(wp_remote_retrieve_response_code($res))).'</p>';
@@ -49,6 +59,7 @@ add_action('admin_menu',function(){
     }
     if($tab==='agents')foreach(['uk','eu'] as $r)echo '<p><label>'.esc_html(strtoupper($r)).' agent ID <input name="agent['.$r.']" value="'.esc_attr($config['agents'][$r]).'"></label></p>';
     if($tab==='regions')foreach(afv_config('regions')['workflows'] as $w)echo '<p><label><input type="checkbox" name="workflows[]" value="'.esc_attr($w).'" '.checked(in_array($w,$config['workflows'],true),true,false).'> '.esc_html($w).'</label></p>';
+    if($tab==='limits')echo '<p><label><input type="checkbox" name="enabled" '.checked(!empty($config['enabled']),true,false).'> Enable live voice conversations</label></p>';
     if($tab==='limits')foreach(['hourly'=>'Sessions per IP per hour','daily'=>'Global sessions per day'] as $k=>$label)echo '<p><label>'.esc_html($label).' <input type="number" min="1" max="'.($k==='hourly'?10:100).'" name="'.$k.'" value="'.esc_attr($config[$k]).'"></label></p>';
     if($tab==='limits')echo '<p>Maximum conversation duration is 180 seconds on the ElevenLabs agents. Changing that limit requires updating both agents and the Worker configuration.</p>';
     submit_button('Save voice settings','primary','afv_save_config');echo '</form>';

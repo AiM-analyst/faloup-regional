@@ -26,13 +26,14 @@ function renderAudio(){
 function addText(root,tag,text){const el=document.createElement(tag);el.textContent=text;root.append(el);return el;}
 async function post(base,path,body){
  const res=await fetch(base+'/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'});
- const data=await res.json();if(!res.ok)throw Error(data.error||"We couldn't connect to Fern. Please try again.");return data;
+ const data=await res.json();if(!res.ok)throw Error(res.status===429?'limit':res.status===503?'unavailable':'connection');return data;
 }
 function initTrial(p){
  const start=$(p,'[data-start]'),end=$(p,'[data-end]'),mute=$(p,'[data-mute]'),status=$(p,'.afv-status'),review=$(p,'[data-review]'),transcript=$(p,'.afv-transcript');
  const select=$(p,'[data-workflow-select]'),builder=$(p,'[data-builder]'),base=p.dataset.api;
  fetch(base+'/options',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(o=>{
   if(!o)return;
+  if(o.enabled===false){start.disabled=true;statusText('Live conversations are temporarily unavailable. You can still listen to recorded examples.');}
   Array.from(select.options).forEach(opt=>{if(!o.workflows.includes(opt.value))opt.remove();});
   const voices=$(p,'[data-voice-select]');o.voices.forEach(v=>{const opt=Array.from(voices.options).find(x=>x.value===v.id);if(opt)opt.textContent=v.label;});
   toggleBuilder();
@@ -52,7 +53,14 @@ function initTrial(p){
   try{const v=JSON.parse(saved);all(p,'[data-business]').forEach(el=>{if(v[el.dataset.business])el.value=v[el.dataset.business];});}catch{}
   sessionStorage.removeItem('answerfern-lab');
  }
- $(p,'[data-reset]').onclick=()=>{all(p,'[data-business]').forEach(el=>el.value=el.defaultValue);};
+ const configPreview=$(p,'[data-config-preview]');
+ const updateConfigPreview=()=>{if(configPreview){const f=fields();configPreview.textContent=[f.business_name,f.opening_greeting,f.opening_hours,f.handover_rules].filter(Boolean).join(' ');}};
+ all(p,'[data-business]').forEach(el=>el.addEventListener('input',updateConfigPreview));updateConfigPreview();
+ $(p,'[data-reset]').onclick=()=>{all(p,'[data-business]').forEach(el=>el.value=el.defaultValue);updateConfigPreview();};
+ const voiceSelect=$(p,'[data-voice-select]'), voiceDescription=$(p,'[data-voice-description]');
+ const describeVoice=()=>{if(voiceDescription)voiceDescription.textContent=voiceSelect.value==='uk'?'A natural British English voice.':'A clear international English voice.';};
+ voiceSelect.addEventListener('change',describeVoice);describeVoice();
+ const test=$(p,'[data-test-agent]');if(test)test.onclick=()=>start.click();
  const preview=$(p,'[data-preview-voice]');
  preview.onclick=()=>{
   const sample=$(p,'[data-voice-preview="'+$(p,'[data-voice-select]').value+'"]');
@@ -67,8 +75,8 @@ function initTrial(p){
   const user=turns.filter(t=>t.role==='user').map(t=>t.message);
   const last=user.at(-1)||'Not captured';
   const handover=user.some(t=>/human|person|reception|callback|call me back/i.test(t));
-  for(const [k,v] of Object.entries({'Conversation duration':Math.max(0,Math.round((Date.now()-started)/1000))+' seconds','Selected workflow':workflow,'Customer request':user[0]||'Not captured','Information collected':'Not captured','Conversation outcome':'Not captured','Human involvement requested':handover?'Requested in conversation':'Not captured','Suggested next action':handover?'Review the request for human assistance.':'Not captured'})) {const row=addText(review,'p',k+': '+v);row.dataset.reviewField=k;}
-  if(turns.length){addText(review,'h4','Transcript');turns.forEach(t=>addText(review,'p',(t.role==='agent'?'Fern':'You')+': '+t.message));}
+  for(const [k,v] of Object.entries({'Conversation duration':Math.max(0,Math.round((Date.now()-started)/1000))+' seconds','Selected workflow':workflow,'Customer request':user[0]||'Not captured','Information collected':'Not captured','Conversation outcome':'Not captured','Human involvement':handover?'Requested in conversation':'Not captured','Next action':handover?'Review the request for human assistance.':'Not captured'})) {const row=addText(review,'p',k+': '+v);row.dataset.reviewField=k;}
+  if(turns.length){addText(review,'h4','Conversation transcript');turns.forEach(t=>addText(review,'p',(t.role==='agent'?'Fern':'You')+': '+t.message));}
   const actions=addText(review,'div','');actions.className='afv-actions';
   for(const label of ['Try another conversation','Test my business']){
    const b=addText(actions,'button',label);b.type='button';b.onclick=()=>{if(label==='Test my business'){select.value='custom';toggleBuilder();}review.hidden=true;start.focus();};
@@ -91,7 +99,7 @@ function initTrial(p){
       const result=await post(base,'review',{token:reviewToken,conversationId:reviewId});
       if(!result.pending){
        line.textContent=result.summary?'Call summary: '+result.summary:'Call summary: Not captured';
-       const values={'Conversation duration':result.duration===null?'Not captured':result.duration+' seconds','Customer request':result.fields?.customer_request||result.request||'Not captured','Information collected':result.fields?.information_collected||'Not captured','Conversation outcome':result.fields?.conversation_outcome||'Not captured','Human involvement requested':result.fields?.human_involvement||'Not captured','Suggested next action':result.fields?.next_action||'Not captured'};
+       const values={'Conversation duration':result.duration===null?'Not captured':result.duration+' seconds','Customer request':result.fields?.customer_request||result.request||'Not captured','Information collected':result.fields?.information_collected||'Not captured','Conversation outcome':result.fields?.conversation_outcome||'Not captured','Human involvement':result.fields?.human_involvement||'Not captured','Next action':result.fields?.next_action||'Not captured'};
        all(review,'[data-review-field]').forEach(el=>{const k=el.dataset.reviewField;if(k in values)el.textContent=k+': '+values[k];});
        return;
       }
@@ -117,6 +125,7 @@ function initTrial(p){
     signedUrl:cfg.signedUrl,dynamicVariables:cfg.dynamicVariables,
     overrides:{tts:{voiceId:cfg.voiceId},agent:{language:cfg.language}},
     onConnect:({conversationId:id})=>{conversationId=id;started=Date.now();statusText('Fern is ready. You can start speaking.');controls(true);p.classList.add('afv-live');},
+    onInterruption:()=>{p.dataset.interrupted='true';},
     onModeChange:({mode})=>{statusText(mode==='speaking'?'Fern is speaking.':muted?'Your microphone is muted.':'Fern is listening.');p.classList.toggle('afv-speaking-mode',mode==='speaking');},
     onMessage:t=>{if(!t.message)return;turns.push(t);addText(transcript,'p',(t.role==='agent'?'Fern':'You')+': '+t.message);if(t.role==='user')statusText('Fern is preparing a response.');},
     onDisconnect:()=>{if(!ending)finish();},
@@ -125,7 +134,7 @@ function initTrial(p){
    controls(true);timer=setInterval(()=>{if(started&&Date.now()-started>=cfg.seconds*1000)finish();},1000);
   }catch(e){
    token=null;
-   active=null;controls(false);statusText(e.message==='mic'?'Allow microphone access in your browser to start a voice conversation.':e.message.includes('limit')?e.message:"We couldn't connect to Fern. Please try again.");
+   active=null;controls(false);statusText(e.message==='mic'?'Allow microphone access in your browser to start a voice conversation.':e.message==='limit'?"You've reached the demonstration limit. Please try again later.":e.message==='unavailable'?'Live conversations are temporarily unavailable. You can still listen to recorded examples.':"We couldn't connect to Fern. Please try again.");
   }finally{start.disabled=false;}
  };
 }
@@ -133,6 +142,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  renderAudio();all(document,'[data-af-voice]').forEach(initTrial);
  all(document,'.afv-lab-link').forEach(link=>$(link,'a').addEventListener('click',()=>{
   const lab=link.closest('.fj-section')?.querySelector('.fr-lab');if(!lab)return;
-  sessionStorage.setItem('answerfern-lab',JSON.stringify({opening_greeting:$(lab,'[data-greeting]').value,opening_hours:$(lab,'[data-hours]').value,approved_information:$(lab,'[data-hours]').value}));
+  sessionStorage.setItem('answerfern-lab',JSON.stringify({business_name:'Westbrook Customer Services',industry:'Customer support',business_description:'Fictional customer service collection desk.',conversation_purpose:'Answer collection desk questions.',handover_rules:'Refer exceptions to the customer service team.',opening_greeting:$(lab,'[data-greeting]').value,opening_hours:$(lab,'[data-hours]').value,approved_information:$(lab,'[data-hours]').value}));
  }));
 });

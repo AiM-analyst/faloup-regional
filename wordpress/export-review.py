@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 
 
 ORIGIN = "http://127.0.0.1:8765"
-LEGAL = {"privacy", "terms", "cookies", "delivery", "refunds", "telecom-compliance"}
+LEGAL = {"terms", "cookies", "delivery", "refunds", "telecom-compliance"}
 
 
 def read(url):

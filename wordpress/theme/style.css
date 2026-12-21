@@ -578,3 +578,14 @@ body .elementor .fern-header .fern-nav .elementor-button{background:transparent;
 body .elementor .fr-hero .fr-hero-line{color:#cae2d9}
 body .elementor .fr-hero .fern-hero-copy{min-width:0}
 .fr-industry-photo{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px}
+/* Final editorial components retain the existing colour and type system. */
+.fr-problem{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+.fr-problem p{padding:12px 18px;border-left:3px solid #72cda0;background:#eef7f0;margin:0}
+.fr-record{display:grid;gap:12px;margin:0}.fr-record div{border-bottom:1px solid #b8d1c3;padding:8px 0}
+.fr-record dt{font-weight:700;color:#225d49}.fr-record dd{margin:4px 0 0}
+.fr-experience-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fr-experience-grid .fj-section{padding:18px!important;min-width:0}
+.fr-language-stories [hidden]{display:none!important}
+.fr-language-stories .fj-options{align-items:center;margin-bottom:18px}
+.fr-language-stories section>a{font-weight:700;text-decoration:underline}
+@media(max-width:767px){.fr-experience-grid{grid-template-columns:1fr}}

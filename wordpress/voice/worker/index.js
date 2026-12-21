@@ -13,6 +13,11 @@ export class VoiceLimits{
  constructor(state,env){this.state=state;this.env=env;}
  async fetch(req){
   const {action,ip,token,limits,config,agent}=await req.json();const now=Date.now();const store=this.state.storage;
+  if(action==='getstats'){
+   const day=Math.floor(now/86400000),days=[];
+   for(let i=0;i<7;i++)days.push({date:new Date((day-i)*86400000).toISOString().slice(0,10),reservations:(await store.get('day:'+(day-i)))||0});
+   return json({days});
+  }
   if(action==='getconfig')return json((await store.get('config'))||{});
   if(action==='setconfig'){await store.put('config',config);return json({ok:true});}
   if(action==='reserve'){
@@ -64,19 +69,23 @@ export default {async fetch(request,env){
  const url=new URL(request.url),path=url.pathname;
  const stub=env.LIMITS.get(env.LIMITS.idFromName('global'));
  const internal=async data=>stub.fetch('https://limits/',{method:'POST',body:JSON.stringify(data)});
- const config={agents:{...agents},voices:{uk:regions.voices.fern_uk,eu:regions.voices.fern_eu},labels:{uk:'Alice, British English',eu:'Sarah, international English'},workflows:[...workflows],hourly:Number(env.MAX_HOURLY_SESSIONS),daily:Number(env.MAX_DAILY_SESSIONS),...await (await internal({action:'getconfig'})).json()};
+ const config={agents:{...agents},voices:{uk:regions.voices.fern_uk,eu:regions.voices.fern_eu},enabled:true,labels:{uk:'Fern — UK',eu:'Fern — International'},workflows:[...workflows],hourly:Number(env.MAX_HOURLY_SESSIONS),daily:Number(env.MAX_DAILY_SESSIONS),...await (await internal({action:'getconfig'})).json()};
+ if(path==='/admin/usage'){
+  if(!proxy||request.method!=='GET')return json({error:'Forbidden'},403,cors);
+  return await internal({action:'getstats'});
+ }
  if(path==='/admin/config'){
   if(!proxy)return json({error:'Forbidden'},403,cors);
   if(request.method==='GET')return json(config,200,cors);
   if(request.method!=='POST')return json({error:'Method not allowed'},405,cors);
   let c;try{const raw=await request.text();if(raw.length>5000)throw Error();c=JSON.parse(raw);}catch{return json({error:'Invalid configuration'},400,cors);}
   if(!['uk','eu'].every(r=>/^agent_[a-zA-Z0-9]{8,80}$/.test(c.agents?.[r]||'')&&/^[a-zA-Z0-9]{12,80}$/.test(c.voices?.[r]||'')&&typeof c.labels?.[r]==='string'&&c.labels[r].length>0&&c.labels[r].length<=80)
-    ||!Array.isArray(c.workflows)||!c.workflows.length||!c.workflows.every(w=>workflows.includes(w))
+    ||typeof c.enabled!=='boolean'||!Array.isArray(c.workflows)||!c.workflows.length||!c.workflows.every(w=>workflows.includes(w))
     ||!Number.isInteger(c.hourly)||c.hourly<1||c.hourly>10||!Number.isInteger(c.daily)||c.daily<1||c.daily>100)return json({error:'Invalid configuration'},400,cors);
   await internal({action:'setconfig',config:c});return json({ok:true},200,cors);
  }
 
- if(request.method==='GET'&&path==='/options')return json({workflows:config.workflows,languages:regions.languages,voices:['uk','eu'].map(id=>({id,label:config.labels[id]}))},200,cors);
+ if(request.method==='GET'&&path==='/options')return json({enabled:config.enabled,workflows:config.workflows,languages:regions.languages,voices:['uk','eu'].map(id=>({id,label:config.labels[id]}))},200,cors);
  if(request.method!=='POST'||!['/session','/review'].includes(path))return json({error:'Not found'},404,cors);
  if(Number(request.headers.get('content-length')||0)>5000)return json({error:'Request too large'},413,cors);
  let body;try{const raw=await request.text();if(raw.length>5000)throw Error();body=JSON.parse(raw);}catch{return json({error:'Invalid request'},400,cors);}
@@ -100,6 +109,7 @@ export default {async fetch(request,env){
     return json({pending:false,duration:data.metadata?.call_duration_secs??null,transcript:turns,request:user[0]?.message||null,fields,summary:data.analysis?.transcript_summary||null},200,cors);
    }catch{return json({pending:true},200,cors);}
  }
+ if(!config.enabled)return json({error:'service_unavailable'},503,cors);
  const {region,workflow,language='en',voice=region}=body;
  if(!['uk','eu'].includes(region)||!config.workflows.includes(workflow)||!regions.languages.includes(language)||!['uk','eu'].includes(voice))return json({error:'Invalid configuration'},400,cors);
  const business=workflow==='custom'?cleanBusiness(body.business):body.business?cleanBusiness(body.business):null;

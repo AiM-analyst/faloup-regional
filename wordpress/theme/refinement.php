@@ -34,7 +34,7 @@ function fern_ref_icon($name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.($p[$name]??$p['check']).'</svg>';
 }
 function fern_ref_hero($r) {
-    $place=$r==='eu'?'Amsterdam':'Bristol'; $time=$r==='eu'?'Thursday, 10:30':'Thursday, 10:30 am';
+    $place=$r==='eu'?'Amsterdam':'Bristol'; $time=$r==='eu'?'Thursday, 16:30':'Thursday, 4:30 pm';
     return '<div class="fr-call-flow"><div class="fr-flow-head">'.fern_ref_icon('phone').'<div><small>Incoming call</small><strong>Alder Dental, '.$place.'</strong></div></div><div class="fr-flow-line"></div><div class="fr-flow-head">'.fern_ref_icon('route').'<div><small>Appointment enquiry</small><strong>Fern is answering</strong></div></div><div class="fr-flow-line"></div><div class="fr-flow-head">'.fern_ref_icon('calendar').'<div><small>Appointment confirmed</small><strong>'.$time.'</strong></div></div>'.fern_ref_note('Illustrative conversation.').'</div>';
 }
 function fern_ref_panel($type,$r) {
@@ -43,9 +43,9 @@ function fern_ref_panel($type,$r) {
     if ($type==='appointment') {
       $initial=$eu?["Hello, I would like to reschedule my appointment.","Of course. Thursday at 10:30 is available. Would that work for you?"]:["Hi, I'd like to rearrange my appointment, please.","Of course. I have Thursday at half past ten available. Would that suit you?"];
       $states=[
-        ['Accept the appointment',["Yes, Thursday morning works for me.",$eu?'Your appointment is confirmed for Thursday at 10:30.':'Lovely. Your appointment is confirmed for Thursday at half past ten.'],'Appointment confirmed','Thursday, 10:30','Confirmed'],
-        ['Ask for another time',[$eu?'I am working at that time. Is there a later appointment?':"I'm working then. Is there anything a little later?",$eu?'Let me check the calendar. Thursday at 16:30 is also available. Would that work for you?':'Let me check the diary. I also have Thursday at half past four available. Would that work for you?'],'Alternative time offered','Thursday, 16:30','Awaiting acceptance'],
-        ['Speak to reception',[$eu?'Could I speak to a member of the reception team?':'Actually, could I speak to someone at reception?',$eu?'Of course. I will check whether someone is available.':'Of course. Let me check whether someone is available.'],'Handover requested','Not booked','Handover requested']
+        ['That time works for me.',["Yes, Thursday morning works for me.",$eu?'Your appointment is confirmed for Thursday at 10:30.':'Lovely. Your appointment is confirmed for Thursday at half past ten.'],'Appointment confirmed','Thursday, 10:30','Confirmed'],
+        ['Is there a later appointment?',[$eu?'I am working at that time. Is there a later appointment?':"I'm working then. Is there anything a little later?",$eu?'Let me check the calendar. Thursday at 16:30 is also available. Would that work for you?':'Let me check the diary. I also have Thursday at half past four available. Would that work for you?'],'Alternative time offered','Thursday, 16:30','Awaiting acceptance'],
+        [$eu?'I would prefer to speak to reception.':"I'd rather speak to reception.",[$eu?'Could I speak to a member of the reception team?':'Actually, could I speak to someone at reception?',$eu?'Of course. I will check whether someone is available.':'Of course. Let me check whether someone is available.'],'Handover requested','Not booked','Handover requested']
       ];
       return fern_ref_choices('appointment',$states,'<div class="fr-dialog"><p><b>Maya</b> '.esc_html($initial[0]).'</p><p><b>Fern</b> '.esc_html($initial[1]).'</p></div>').'<a class="fr-inline" href="'.esc_url($base.'try-fern/').'">Try another conversation</a>'.fern_ref_note('Illustrative conversation.');
     }
@@ -53,7 +53,7 @@ function fern_ref_panel($type,$r) {
     if ($type==='outbound') {
       $rows=[['James Wilson','Heating service','Ready to book','Check Thursday availability','Asked to arrange a heating service.'],['Emily Clarke','Installation quotation','Callback requested','After 16:00','Requested a quotation and a call after work.'],['Daniel Morgan','Maintenance enquiry','Not proceeding','Close enquiry','Decided not to proceed with maintenance.'],['Sarah Miller','Annual service','Callback requested','Tomorrow morning','Asked for a morning callback about the annual service.'],['Alex Martin','Property maintenance','Unanswered','Review retry rules','The call was unanswered. Review contact preferences before retrying.']];
       $html='<div class="fr-panel fr-enquiries" data-rows="'.esc_attr(wp_json_encode($rows)).'"><h3>'.($eu?'Westbrook Home Services, Rotterdam':'Westbrook Heating, Bristol').'</h3><div class="fj-options" role="group" aria-label="Filter enquiries">';
-      foreach (['All enquiries — 5','Ready to book — 1','Callbacks — 2','Not proceeding — 1','Unanswered — 1'] as $i=>$label) $html.='<button type="button" data-filter="'.$i.'" aria-pressed="'.($i===0?'true':'false').'">'.esc_html($label).'</button>';
+      foreach (['All enquiries','Ready to book — 1','Callbacks — 2','Not proceeding — 1','Unanswered — 1'] as $i=>$label) $html.='<button type="button" data-filter="'.$i.'" aria-pressed="'.($i===0?'true':'false').'">'.esc_html($label).'</button>';
       return $html.'</div><p class="fr-count" aria-live="polite">5 enquiries</p><div class="fr-row-list"></div><div class="fr-row-detail" aria-live="polite"></div>'.fern_ref_note('Example call record.').'</div>';
     }
     if ($type==='handover') {
@@ -102,17 +102,17 @@ function fern_ref_lab($r) {
 }
 function fern_ref_analytics() {
     $days=[['Monday',14,4,5,2,3],['Tuesday',20,6,7,3,4],['Wednesday',17,4,6,3,4],['Thursday',22,6,8,4,4],['Friday',16,5,5,3,3],['Saturday',19,5,9,2,3],['Sunday',12,3,5,1,3]];
-    $h='<div class="fr-panel fr-analytics" data-days="'.esc_attr(wp_json_encode($days)).'"><h3 data-day-title>96 of 120 calls were answered.</h3><p data-day-copy>33 calls ended in an appointment, 45 questions were resolved and 18 customers requested a callback. Select a day to see what happened.</p><button type="button" data-select-day="-1" aria-pressed="true">Full week</button><h4>Calls throughout the week</h4><div class="fr-stacked">';
+    $h='<div class="fr-panel fr-analytics" data-days="'.esc_attr(wp_json_encode($days)).'"><h3 data-day-title>96 of 120 calls were answered.</h3><p data-day-copy>33 calls ended in an appointment, 45 questions were resolved and 18 customers requested a callback. Select a day to see what happened.</p><button type="button" data-select-day="-1" aria-pressed="true">Full week</button><h4>Select a day to explore its conversations.</h4><div class="fr-stacked">';
     foreach ($days as $i=>$d) {
       $h.='<button type="button" data-select-day="'.$i.'" aria-pressed="false"><span class="fr-stack">';
       foreach ([2,3,4,5] as $j) $h.='<i class="fr-seg-'.$j.'" style="height:'.($d[$j]*6).'px"></i>';
       $h.='</span><small>'.esc_html(substr($d[0],0,3)).'</small></button>';
     }
     $h.='</div><p class="fr-legend">Appointments · Questions resolved · Callbacks · Unanswered</p><div class="fr-metrics" aria-live="polite">';
-    foreach (['Calls received'=>120,'Calls answered'=>96,'Answer rate'=>'80%','Appointments'=>33,'Questions resolved'=>45,'Callbacks requested'=>18] as $k=>$v) $h.='<div><strong>'.esc_html($v).'</strong><span>'.esc_html($k).'</span></div>';
-    return $h.'</div>'.fern_ref_note('Illustrative call data. These figures are not customer performance results.').'</div>';
+    foreach (['Total calls'=>120,'Answered calls'=>96,'Appointments'=>33,'Resolved enquiries'=>45,'Callbacks requested'=>18,'Unanswered calls'=>24] as $k=>$v) $h.='<div><strong>'.esc_html($v).'</strong><span>'.esc_html($k).'</span></div>';
+    return $h.'</div>'.fern_ref_note('Illustrative business activity.').'</div>';
 }
-add_shortcode('fern_ref',function($a){$a=shortcode_atts(['type'=>'appointment','region'=>'uk'],$a); return fern_ref_panel(sanitize_key($a['type']),$a['region']==='eu'?'eu':'uk');});
+add_shortcode('fern_ref',function($a){$a=shortcode_atts(['type'=>'appointment','region'=>'uk'],$a); $type=sanitize_key($a['type']);$r=$a['region']==='eu'?'eu':'uk'; return function_exists('af_final_panel') && in_array($type,['setup','outbound','handover','record','integrations'],true) ? af_final_panel($type,$r) : fern_ref_panel($type,$r);});
 
 function fern_ref_rates($region) {
     $defaults=['pay'=>'','starter'=>'','subscription'=>'','credit'=>'','interval'=>'30','telephony'=>'','transfer'=>'','number'=>''];
@@ -145,6 +145,9 @@ add_action('admin_menu',function(){
 function fern_ref_pricing($region,$full=false) {
     $r=fern_ref_rates($region); $symbol=$region==='eu'?'€':'£';
     $base=home_url('/'.$region.'/');
+    if(in_array('',array_intersect_key($r,array_flip(['pay','starter','subscription','credit'])) ,true)) {
+      return '<div class="fr-panel fr-pricing"><h3>Speak to our team for regional pricing.</h3><p>We can help estimate the cost of your expected call volume and service requirements.</p><a class="fr-inline" href="'.esc_url($base.'book-call/?topic=pricing').'">Request a pricing estimate</a></div>';
+    }
     $money=function($v)use($symbol){return $v===''?'Rate awaiting confirmation':$symbol.$v;};
     $h='<div class="fr-panel fr-pricing" data-rates="'.esc_attr(wp_json_encode($r)).'" data-currency="'.$symbol.'"><div class="fr-plan-grid">';
     foreach(['pay'=>['Pay as you go','For businesses with changing call volumes.'],'starter'=>['Starter','For businesses with regular monthly call volumes.']] as $k=>[$title,$copy]){
@@ -184,7 +187,8 @@ function fern_ref_sectors($r) {
 }
 add_shortcode('fern_ref_industries',function($a){
  $a=shortcode_atts(['region'=>'uk','directory'=>'no'],$a);$r=$a['region']==='eu'?'eu':'uk';
- $home=['healthcare'=>'healthcare','home-services'=>'home services','real-estate'=>'property','professional-services'=>'professional services','manufacturing-wholesale'=>'manufacturing','automotive'=>'automotive'];
+ $home=['healthcare'=>'healthcare','home-services'=>'home services','real-estate'=>'property','professional-services'=>'professional services','manufacturing-wholesale'=>'manufacturing and wholesale','retail-ecommerce'=>'retail and ecommerce'];
+ $blurbs=['healthcare'=>'Help patients arrange appointments, ask routine questions and reach the appropriate team.','home-services'=>'Capture service enquiries and arrange follow-up while your engineers are working.','real-estate'=>'Collect property enquiries, viewing requests and tenant maintenance information.','professional-services'=>'Understand new enquiries and direct customers to the appropriate specialist.','manufacturing-wholesale'=>'Collect quotation requests, product specifications and order enquiries.','retail-ecommerce'=>'Answer routine questions about products, collections and customer orders.'];
  $html='<div class="fr-sectors">';
  if($a['directory']==='yes')$html.='<label>Search industries <input type="search" data-industry-search placeholder="Search industries"></label><label>Workflow <select data-industry-filter><option>All workflows</option><option>Appointments</option><option>Customer support</option><option>Sales enquiries</option><option>Outbound follow-up</option><option>Human handover</option></select></label>';
  foreach(fern_ref_sectors($r) as $slug=>[$name,$title,$copy]){
@@ -192,8 +196,8 @@ add_shortcode('fern_ref_industries',function($a){
    $tags=['Customer support','Human handover'];if(preg_match('/appointment|view|treatment|service|interview|intake|survey|consultation/i',$title))$tags[]='Appointments';
    if(preg_match('/buyer|client|couple|survey|property/i',$title))$tags[]='Sales enquiries';
    if(preg_match('/callback|quotation|renewal|delivery/i',$title))$tags[]='Outbound follow-up';
-   $photo=isset($home[$slug])?'<img class="fr-industry-photo" loading="lazy" src="'.esc_url(get_stylesheet_directory_uri().'/industry-images/'.$slug.'.webp').'" alt="">':'';
-   $html.='<article data-industry-card data-tags="'.esc_attr(implode('|',$tags)).'">'.$photo.'<small>'.esc_html($name).'</small><h3>'.esc_html($title).'</h3><p>'.esc_html($copy).'</p><a href="'.esc_url(home_url('/'.$r.'/industry/'.$slug.'/')).'">Explore '.esc_html($home[$slug]??strtolower($name)).'</a></article>';
+   $photo=isset($home[$slug]) && is_file(get_stylesheet_directory().'/industry-images/'.$slug.'.webp')?'<img class="fr-industry-photo" loading="lazy" src="'.esc_url(get_stylesheet_directory_uri().'/industry-images/'.$slug.'.webp').'" alt="">':'';
+   $html.='<article data-industry-card data-tags="'.esc_attr(implode('|',$tags)).'">'.$photo.'<small>'.esc_html($name).'</small><h3>'.esc_html($a['directory']==='yes'?$title:$name).'</h3><p>'.esc_html($a['directory']==='yes'?$copy:($blurbs[$slug]??$copy)).'</p><a href="'.esc_url(home_url('/'.$r.'/industry/'.$slug.'/')).'">Explore conversations'.'</a></article>';
  }
  return $html.'</div>';
 });
@@ -230,8 +234,8 @@ add_shortcode('fern_region_switch',function(){
 });
 add_shortcode('fern_ref_guides',function($a){
  $a=shortcode_atts(['region'=>'uk'],$a);$r=$a['region']==='eu'?'eu':'uk';$b=home_url('/'.$r.'/guides/');
- $titles=['after-hours-calls'=>$r==='eu'?'How should your business handle calls outside opening hours?':'Your reception closes at 5 pm. What happens to the next call?','human-handover'=>'What happens when a caller asks for a person?','cost-of-1000-calls'=>'How much would 1,000 business calls cost?'];
- $copy=['Plan opening hours, after-hours responses and the requests that need human attention.','Prepare transfer rules, team availability and callback arrangements.','Understand call duration, billing intervals and the additional charges that affect monthly costs.'];
+ $titles=['prepare-for-an-ai-voice-agent'=>'Preparing for an AI voice agent','after-hours-calls'=>'Handling calls outside opening hours','human-handover'=>'Planning human handovers','cost-of-1000-calls'=>'Estimating call costs','run-a-business-pilot'=>'Running a business pilot','multilingual-conversations'=>'Planning multilingual conversations'];
+ $copy=['List approved answers and decisions that need a person.','Plan local opening hours and urgent-call routes.','Agree who handles exceptions and callbacks.','Understand duration, billing intervals and additional charges.','Test a small workflow and review the records.','Check supported languages and test changes of preference.'];
  $h='<div class="fr-sectors">';$i=0;
  foreach($titles as $slug=>$title){$h.='<article><h3>'.esc_html($title).'</h3><p>'.esc_html($copy[$i++]).'</p><a href="'.esc_url($b.$slug.'/').'">Read the guide</a></article>';}
  return $h.'</div>';

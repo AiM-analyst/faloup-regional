@@ -30,6 +30,7 @@ services:
       - ./seed-journey.php:/seed-journey.php:ro
       - ./seed-refinement.php:/seed-refinement.php:ro
       - ./seed-voice.php:/seed-voice.php:ro
+      - ./seed-final.php:/seed-final.php:ro
       - ./migrate-classes.php:/migrate-classes.php:ro
       - ./content.json:/content.json:ro
       - ../source/public/assets:/var/www/html/wp-content/themes/answerfern/assets:ro
@@ -47,6 +48,7 @@ services:
       - ./seed-journey.php:/seed-journey.php:ro
       - ./seed-refinement.php:/seed-refinement.php:ro
       - ./seed-voice.php:/seed-voice.php:ro
+      - ./seed-final.php:/seed-final.php:ro
       - ./migrate-classes.php:/migrate-classes.php:ro
       - ./content.json:/content.json:ro
       - ../source/public/assets:/var/www/html/wp-content/themes/answerfern/assets:ro

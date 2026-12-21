@@ -58,6 +58,7 @@ function af_block($b) {
 }
 require __DIR__.'/seed-journey.php';
 function af_save($id, $elements) {
+    foreach (['_elementor_element_cache','_elementor_page_assets','_elementor_css'] as $key) delete_post_meta($id,$key);
     update_post_meta($id, '_elementor_edit_mode', 'builder');
     update_post_meta($id, '_elementor_template_type', 'wp-page');
     update_post_meta($id, '_elementor_version', ELEMENTOR_VERSION);
@@ -298,5 +299,6 @@ foreach (['uk','eu'] as $region) {
 }
 require __DIR__.'/seed-refinement.php';
 require __DIR__.'/seed-voice.php';
+require __DIR__.'/seed-final.php';
 flush_rewrite_rules();
 WP_CLI::success('Regional pages and Elementor templates created.');

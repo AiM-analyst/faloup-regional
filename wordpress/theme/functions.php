@@ -2,6 +2,7 @@
 require_once __DIR__.'/booking.php';
 require_once __DIR__.'/journey.php';
 require_once __DIR__.'/refinement.php';
+require_once __DIR__.'/final-experience.php';
 function fern_app_url() { return 'https://app.answerfern.com/'; }
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -35,8 +36,8 @@ add_filter('language_attributes', function ($attributes) {
     return preg_replace('/lang="[^"]+"/', 'lang="'.$language.'"', $attributes);
 });
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '3.1.0');
-    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '3.1.0', true);
+    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '3.2.0');
+    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '3.2.0', true);
 });
 add_action('wp_head', function () {
     echo '<link rel="icon" type="image/svg+xml" href="'.esc_url(get_stylesheet_directory_uri().'/fern-favicon.svg').'">';

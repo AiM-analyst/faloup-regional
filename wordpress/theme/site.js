@@ -115,10 +115,11 @@ function renderRefState(panel, index=0, accepted=false) {
     const s=state;
     add('p','Maya: '+s[1][0]); add('p','Fern: '+s[1][1]);
     const done=index===1 && accepted;
+    const time=location.pathname.startsWith('/uk/')?'4:30 pm':'16:30';
     add('h4',done?'Appointment confirmed':s[2]);
-    add('p',done?'Fern: Your appointment is confirmed for Thursday at 16:30.':'Customer: Maya · Appointment: '+s[3]+' · Status: '+s[4]);
+    add('p',done?'Fern: Your appointment is confirmed for Thursday at '+time+'.':'Customer: Maya · Appointment: '+s[3]+' · Status: '+s[4]);
     if(index===1 && !done){const b=add('button','Accept this time');b.type='button';b.dataset.accept='1';}
-    if(done) add('p','Customer: Maya · Appointment: Thursday, 16:30 · Status: Confirmed');
+    if(done) add('p','Customer: Maya · Appointment: Thursday, '+time+' · Status: Confirmed');
   } else {
     add('h4',state[2]); (Array.isArray(state[1])?state[1]:[state[1]]).forEach(t=>add('p',t));
     add('p',state[3]+(panel.dataset.type==='record'?' · '+state[4]:''));
@@ -131,7 +132,7 @@ function renderLanguage(panel,index=0){
   panel.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.state)===index)));
 }
 function renderEnquiries(panel,filter=0,selected=0){
-  const rows=JSON.parse(panel.dataset.rows), statuses=['','Ready to book','Callback requested','Not proceeding','Unanswered'];
+  const rows=JSON.parse(panel.dataset.rows), statuses=['','Enquiry qualified','Question resolved','Callback requested','Follow-up required','No further action'];
   const visible=rows.map((r,i)=>[r,i]).filter(([r])=>!filter||r[2]===statuses[filter]);
   panel.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.filter)===filter)));
   panel.querySelector('.fr-count').textContent=visible.length+' enquiries';
@@ -139,26 +140,23 @@ function renderEnquiries(panel,filter=0,selected=0){
   list.replaceChildren();
   if(!visible.some(([,i])=>i===selected))selected=visible[0]?.[1];
   visible.forEach(([r,i])=>{const b=document.createElement('button');b.type='button';b.dataset.row=String(i);b.dataset.currentFilter=String(filter);b.setAttribute('aria-pressed',String(i===selected));b.textContent=r[0]+' · '+r[2];list.append(b);});
-  const r=rows[selected];detail.textContent=r?r[1]+' · '+r[4]+' Next action: '+r[3]:'';
+  const r=rows[selected];detail.replaceChildren();
+  if(r) for(const [label,value] of [['Customer name',r[0]],['Enquiry',r[1]],['Conversation outcome',r[2]],['Follow-up requirement',r[2]==='No further action'?'None':'Review as indicated'],['Next action',r[3]]]){
+    const p=document.createElement('p');p.textContent=label+': '+value;detail.append(p);
+  }
 }
 function renderRefLab(panel){
   const q=Number(panel.querySelector('[data-question]').value), greeting=panel.querySelector('[data-greeting]').value, hours=panel.querySelector('[data-hours]').value;
-  const reply=[panel.dataset.region==='eu'?'We are closed on Saturdays. Our reception team is available from Monday to Friday, '+hours+'.':"We're closed on Saturdays. Our reception team is available from Monday to Friday, "+hours+'.','I can help with your appointment request. Let me check the available options.','A qualified clinician will need to help with that question. Would you like me to check whether someone is available?'][q];
+  const reply=q===0?hours:q===1?'I can help you with that request. Let me check the options.':'Of course. Let me check whether a member of the team is available.';
   panel.querySelector('[data-preview]').textContent=greeting+' '+reply;
 }
 function renderRefAnalytics(panel,index=-1){
   const days=JSON.parse(panel.dataset.days), d=index<0?[null,120,33,45,18,24]:days[index];
   const answered=d[1]-d[5], rate=Math.round(answered/d[1]*100);
   panel.querySelector('[data-day-title]').textContent=index<0?'96 of 120 calls were answered.':answered+' of '+d[1]+' calls were answered on '+d[0]+'.';
-  panel.querySelector('[data-day-copy]').textContent=d[2]+' calls ended in an appointment, '+d[3]+' questions were resolved and '+d[4]+' customers requested a callback.'+(index<0?' Select a day to see what happened.':'');
+  panel.querySelector('[data-day-copy]').textContent=d[2]+' calls ended in an appointment, '+d[3]+' questions were resolved and '+d[4]+' customers requested a callback.';
   panel.querySelectorAll('[data-select-day]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.selectDay)===index)));
-  const section=panel.closest('.fj-section');
-  if(section){
-    const heading=section.querySelector('h2.elementor-heading-title'), summary=section.querySelector('.fj-summary .elementor-widget-container');
-    if(heading) heading.textContent=panel.querySelector('[data-day-title]').textContent;
-    if(summary) summary.textContent=panel.querySelector('[data-day-copy]').textContent;
-  }
-  const values=[d[1],answered,rate+'%',d[2],d[3],d[4]];
+  const values=[d[1],answered,d[2],d[3],d[4],d[5]];
   panel.querySelectorAll('.fr-metrics strong').forEach((el,i)=>el.textContent=values[i]);
 }
 document.addEventListener('DOMContentLoaded',()=>{
@@ -238,4 +236,13 @@ document.addEventListener('click',e=>{
  const p=b.closest('.fr-sector-example'), d=JSON.parse(p.dataset.states)[0], i=Number(b.dataset.sectorState), out=p.querySelector('.fr-state-result');
  p.querySelectorAll('[data-sector-state]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
  out.replaceChildren();[['h4',i?'Needs a person':'Routine request'],['p',d[i]],['p',i?'Outcome: Team review requested.':'Outcome: Request recorded for team review.']].forEach(([tag,t])=>{const el=document.createElement(tag);el.textContent=t;out.append(el);});
+});
+
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-language-choice]');if(!button)return;
+ const root=button.closest('.fr-language-stories'),code=button.dataset.languageChoice;
+ root.querySelectorAll('[data-language-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ root.querySelectorAll('[data-language-panel]').forEach(p=>{
+  p.querySelectorAll('audio').forEach(a=>a.pause());p.hidden=p.dataset.languagePanel!==code;
+ });
 });
