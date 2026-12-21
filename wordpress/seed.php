@@ -13,9 +13,7 @@ function af_container($children, $class='', $boxed=true) {
     return ['id'=>af_id(), 'elType'=>'container', 'isInner'=>false, 'settings'=>['content_width'=>$boxed ? 'boxed' : 'full', 'css_classes'=>$class], 'elements'=>$children];
 }
 function af_copy($text) {
-    $text = preg_replace('/\s*—\s*/u', ', ', $text);
-    $text = str_replace(['Book a Starter demo','Book a tailored demo','Book a demo','Start a demo',' in this demo.'], ['Discuss Starter','Book a call','Book a call','Book a call',' in this example.'], $text);
-    return preg_replace('/\bdemo\b/i', 'call', $text);
+    return preg_replace('/\s*—\s*/u', ', ', $text);
 }
 function af_heading($title, $size='h2', $class='') { return af_widget('heading',['title'=>af_copy($title),'header_size'=>$size,'css_classes'=>$class]); }
 function af_text($text, $class='') { return af_widget('text-editor',['editor'=>esc_html(af_copy($text)),'css_classes'=>$class]); }
@@ -298,5 +296,6 @@ foreach (['uk','eu'] as $region) {
         af_page($region.'/guides/'.$slug,$title,$sections,$a,18);
     }
 }
+require __DIR__.'/seed-refinement.php';
 flush_rewrite_rules();
 WP_CLI::success('Regional pages and Elementor templates created.');

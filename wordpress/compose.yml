@@ -23,6 +23,7 @@ services:
       - ./theme:/var/www/html/wp-content/themes/answerfern
       - ./seed.php:/seed.php:ro
       - ./seed-journey.php:/seed-journey.php:ro
+      - ./seed-refinement.php:/seed-refinement.php:ro
       - ./migrate-classes.php:/migrate-classes.php:ro
       - ./content.json:/content.json:ro
       - ../source/public/assets:/var/www/html/wp-content/themes/answerfern/assets:ro
@@ -35,6 +36,7 @@ services:
       - ./theme:/var/www/html/wp-content/themes/answerfern
       - ./seed.php:/seed.php:ro
       - ./seed-journey.php:/seed-journey.php:ro
+      - ./seed-refinement.php:/seed-refinement.php:ro
       - ./migrate-classes.php:/migrate-classes.php:ro
       - ./content.json:/content.json:ro
       - ../source/public/assets:/var/www/html/wp-content/themes/answerfern/assets:ro

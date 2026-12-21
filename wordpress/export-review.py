@@ -80,13 +80,13 @@ def export_page(url, output, pending):
             for field in form.find_all(["input", "select", "textarea", "button"]):
                 field["disabled"] = "disabled"
             note = soup.new_tag("p", attrs={"class": "review-note"})
-            note.string = "This form opens on the WordPress staging site."
+            note.string = "Booking is available on the connected WordPress site. This preview cannot submit requests."
             form.insert_before(note)
         for turnstile in soup.select(".fern-booking-turnstile"):
             turnstile.decompose()
 
     for tag in soup.find_all(True):
-        for key in ("href", "src", "poster", "data-src", "srcset"):
+        for key in ("href", "src", "poster", "data-src", "srcset", "value"):
             value = tag.get(key)
             if not isinstance(value, str):
                 continue

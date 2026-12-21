@@ -104,3 +104,138 @@ document.addEventListener('input',event=>{
   const panel=event.target.closest('.fj-lab');
   if(panel) updateFernLab(panel);
 });
+
+function renderRefState(panel, index=0, accepted=false) {
+  const states=JSON.parse(panel.dataset.states), state=states[index];
+  panel.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.state)===index)));
+  const target=panel.querySelector('.fr-state-result');
+  target.replaceChildren();
+  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;target.append(el);return el;};
+  if(panel.dataset.type==='appointment'){
+    const s=state;
+    add('p','Maya: '+s[1][0]); add('p','Fern: '+s[1][1]);
+    const done=index===1 && accepted;
+    add('h4',done?'Appointment confirmed':s[2]);
+    add('p',done?'Fern: Your appointment is confirmed for Thursday at 16:30.':'Customer: Maya · Appointment: '+s[3]+' · Status: '+s[4]);
+    if(index===1 && !done){const b=add('button','Accept this time');b.type='button';b.dataset.accept='1';}
+    if(done) add('p','Customer: Maya · Appointment: Thursday, 16:30 · Status: Confirmed');
+  } else {
+    add('h4',state[2]); (Array.isArray(state[1])?state[1]:[state[1]]).forEach(t=>add('p',t));
+    add('p',state[3]+(panel.dataset.type==='record'?' · '+state[4]:''));
+  }
+}
+function renderLanguage(panel,index=0){
+  const state=JSON.parse(panel.dataset.states)[index], target=panel.querySelector('.fr-state-result');
+  target.replaceChildren();
+  [state[4],...state[1]].forEach((t,i)=>{const el=document.createElement('p');el.textContent=t; if(!i)el.className='fr-translation';target.append(el);});
+  panel.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.state)===index)));
+}
+function renderEnquiries(panel,filter=0,selected=0){
+  const rows=JSON.parse(panel.dataset.rows), statuses=['','Ready to book','Callback requested','Not proceeding','Unanswered'];
+  const visible=rows.map((r,i)=>[r,i]).filter(([r])=>!filter||r[2]===statuses[filter]);
+  panel.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.filter)===filter)));
+  panel.querySelector('.fr-count').textContent=visible.length+' enquiries';
+  const list=panel.querySelector('.fr-row-list'), detail=panel.querySelector('.fr-row-detail');
+  list.replaceChildren();
+  if(!visible.some(([,i])=>i===selected))selected=visible[0]?.[1];
+  visible.forEach(([r,i])=>{const b=document.createElement('button');b.type='button';b.dataset.row=String(i);b.dataset.currentFilter=String(filter);b.setAttribute('aria-pressed',String(i===selected));b.textContent=r[0]+' · '+r[2];list.append(b);});
+  const r=rows[selected];detail.textContent=r?r[1]+' · '+r[4]+' Next action: '+r[3]:'';
+}
+function renderRefLab(panel){
+  const q=Number(panel.querySelector('[data-question]').value), greeting=panel.querySelector('[data-greeting]').value, hours=panel.querySelector('[data-hours]').value;
+  const reply=[panel.dataset.region==='eu'?'We are closed on Saturdays. Our reception team is available from Monday to Friday, '+hours+'.':"We're closed on Saturdays. Our reception team is available from Monday to Friday, "+hours+'.','I can help with your appointment request. Let me check the available options.','A qualified clinician will need to help with that question. Would you like me to check whether someone is available?'][q];
+  panel.querySelector('[data-preview]').textContent=greeting+' '+reply;
+}
+function renderRefAnalytics(panel,index=-1){
+  const days=JSON.parse(panel.dataset.days), d=index<0?[null,120,33,45,18,24]:days[index];
+  const answered=d[1]-d[5], rate=Math.round(answered/d[1]*100);
+  panel.querySelector('[data-day-title]').textContent=index<0?'96 of 120 calls were answered.':answered+' of '+d[1]+' calls were answered on '+d[0]+'.';
+  panel.querySelector('[data-day-copy]').textContent=d[2]+' calls ended in an appointment, '+d[3]+' questions were resolved and '+d[4]+' customers requested a callback.'+(index<0?' Select a day to see what happened.':'');
+  panel.querySelectorAll('[data-select-day]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.selectDay)===index)));
+  const section=panel.closest('.fj-section');
+  if(section){
+    const heading=section.querySelector('h2.elementor-heading-title'), summary=section.querySelector('.fj-summary .elementor-widget-container');
+    if(heading) heading.textContent=panel.querySelector('[data-day-title]').textContent;
+    if(summary) summary.textContent=panel.querySelector('[data-day-copy]').textContent;
+  }
+  const values=[d[1],answered,rate+'%',d[2],d[3],d[4]];
+  panel.querySelectorAll('.fr-metrics strong').forEach((el,i)=>el.textContent=values[i]);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.fr-choice').forEach(p=>renderRefState(p));
+  document.querySelectorAll('.fr-language').forEach(p=>renderLanguage(p));
+  document.querySelectorAll('.fr-enquiries').forEach(p=>renderEnquiries(p));
+  document.querySelectorAll('.fr-lab').forEach(renderRefLab);
+});
+document.addEventListener('click',e=>{
+  const state=e.target.closest('[data-state]');
+  if(state){const p=state.closest('[data-states]'); if(p.classList.contains('fr-language'))renderLanguage(p,Number(state.dataset.state));else renderRefState(p,Number(state.dataset.state));}
+  const accept=e.target.closest('[data-accept]');if(accept)renderRefState(accept.closest('.fr-choice'),1,true);
+  const filter=e.target.closest('[data-filter]');if(filter)renderEnquiries(filter.closest('.fr-enquiries'),Number(filter.dataset.filter));
+  const row=e.target.closest('[data-row]');if(row)renderEnquiries(row.closest('.fr-enquiries'),Number(row.dataset.currentFilter),Number(row.dataset.row));
+  const tab=e.target.closest('[data-tab]');if(tab){const p=tab.closest('.fr-lab');p.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b===tab)));p.querySelectorAll('[data-pane]').forEach(s=>s.hidden=s.dataset.pane!==tab.dataset.tab);renderRefLab(p);}
+  const day=e.target.closest('[data-select-day]');if(day)renderRefAnalytics(day.closest('.fr-analytics'),Number(day.dataset.selectDay));
+});
+document.addEventListener('input',e=>{const p=e.target.closest('.fr-lab');if(p)renderRefLab(p);});
+function renderRefPrice(p){
+ const rates=JSON.parse(p.dataset.rates), val=k=>Math.max(0,Number(p.querySelector('[data-cost="'+k+'"]')?.value)||0);
+ const calls=val('calls'), short=Math.round(calls*Math.min(100,val('short'))/100), transfers=Math.round(calls*Math.min(100,val('transfer'))/100);
+ const interval=Number(rates.interval)||30, minutes=(short*interval+(calls-short)*Math.ceil(Math.max(31,val('seconds'))/interval)*interval)/60;
+ const n=k=>rates[k]===''?null:Number(rates[k]), cost=(k,m)=>n(k)===null?null:n(k)*m;
+ const money=n=>n===null?'Rate awaiting confirmation':p.dataset.currency+n.toFixed(2);
+ const tele=cost('telephony',minutes), transfer=cost('transfer',transfers*val('transferseconds')/60), numbers=cost('number',val('numbers'));
+ const pay=cost('pay',minutes), usage=cost('starter',minutes), fee=n('subscription'), credit=n('credit');
+ const sum=(...a)=>a.some(x=>x===null)?null:a.reduce((x,y)=>x+y,0);
+ const additional=usage===null||credit===null?null:Math.max(0,usage-credit);
+ const rows=[['Billed AI minutes',minutes.toFixed(2)],['Pay as you go AI voice usage',money(pay)],['Starter AI voice usage',money(usage)],['Subscription charges',money(fee)],['Included usage credit',money(credit)],['Additional usage',money(additional)],['Telephony',money(tele)],['Transfers',money(transfer)],['Telephone numbers',money(numbers)],['Pay as you go total, excluding tax',money(sum(pay,tele,transfer,numbers))],['Starter total, excluding tax',money(sum(fee,additional,tele,transfer,numbers))]];
+ const out=p.querySelector('.fr-cost-result');out.replaceChildren();
+ rows.forEach(([k,v])=>{const row=document.createElement('p');row.textContent=k+': '+v;out.append(row);});
+ const note=document.createElement('small');note.textContent='Calls of 30 seconds or less are assumed to last 20 seconds. Each call is rounded separately to the configured '+interval+' second interval.';out.append(note);
+}
+document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.fr-pricing:has([data-cost])').forEach(renderRefPrice));
+document.addEventListener('input',e=>{const p=e.target.closest('.fr-pricing');if(p)renderRefPrice(p);});
+document.addEventListener('input',e=>{if(e.target.matches('[data-industry-search],[data-industry-filter]'))filterIndustries(e.target.closest('.fr-sectors'));});
+document.addEventListener('change',e=>{if(e.target.matches('[data-industry-filter]'))filterIndustries(e.target.closest('.fr-sectors'));if(e.target.matches('[data-workflow]'))renderTry(e.target.closest('.fr-try'));});
+function filterIndustries(p){
+ const q=p.querySelector('[data-industry-search]').value.toLowerCase(), f=p.querySelector('[data-industry-filter]').value;
+ p.querySelectorAll('[data-industry-card]').forEach(c=>c.hidden=!(c.textContent.toLowerCase().includes(q)&&(f==='All workflows'||c.dataset.tags.split('|').includes(f))));
+}
+const tryScripts=[
+ ['Maya needs an appointment.','Could I book a visit?','Which day would suit you?','Thursday works.','Appointment requested'],
+ ['A caller asks about opening hours.','Are you open on Saturday?','Our reception team is open Monday to Friday.','Thank you.','Opening hours shared'],
+ ['A buyer requests a quotation.','Could you quote for 250 components?','What specifications and delivery date do you need?','I can send the specifications.','Quotation enquiry recorded'],
+ ['A caller requests a person.','Could I speak to someone?','Let me check whether a colleague is available.','A callback would be fine.','Callback requested'],
+ ['Maya changes a booking.','Thursday morning does not work.','Would Thursday at 16:30 work?','Yes, that suits me.','Alternative accepted in this example']
+];
+function renderTry(p){
+ const s=tryScripts[Number(p.querySelector('[data-workflow]').value)], out=p.querySelector('.fr-try-example');
+ out.replaceChildren();['h4','p','p','p','p'].forEach((tag,i)=>{const el=document.createElement(tag);el.textContent=(['','Customer: ','Fern: ','Customer: ','Outcome: '][i])+s[i];out.append(el);});
+}
+document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.fr-try').forEach(renderTry));
+document.addEventListener('click',e=>{if(e.target.matches('[data-restart]')){const p=e.target.closest('.fr-try');p.querySelector('[data-workflow]').value='0';renderTry(p);}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-region-switch]'))location.assign(e.target.value);});
+document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.fr-recording audio').forEach(audio=>{
+ const p=audio.closest('.fr-recording');
+ p.querySelectorAll('[data-cue]').forEach(b=>b.addEventListener('click',()=>{audio.currentTime=Number(b.dataset.cue);audio.play().catch(()=>{});}));
+ audio.addEventListener('timeupdate',()=>p.querySelectorAll('[data-start]').forEach(el=>el.classList.toggle('fr-speaking',audio.currentTime>=Number(el.dataset.start)&&audio.currentTime<Number(el.dataset.end))));
+}));
+document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.fr-demo form').forEach(form=>{
+ const steps=Array.from(form.querySelectorAll('[data-step]'));let current=0;
+ const show=n=>{current=n;steps.forEach((s,i)=>s.hidden=i!==n);if(n===2){
+   const out=form.querySelector('[data-review]');out.replaceChildren();
+   new FormData(form).forEach((v,k)=>{if(['action','region','website','fern_booking_nonce','cf-turnstile-response'].includes(k)||!v)return;const p=document.createElement('p');p.textContent=k.charAt(0).toUpperCase()+k.slice(1)+': '+v;out.append(p);});
+ }};
+ form.addEventListener('click',e=>{
+  if(e.target.matches('[data-next]')){
+   const invalid=Array.from(steps[current].querySelectorAll('input,select,textarea')).find(el=>!el.checkValidity());
+   if(invalid){invalid.reportValidity();return;}show(Math.min(2,current+1));
+  }
+  if(e.target.matches('[data-back]'))show(Math.max(0,current-1));
+ });show(0);
+}));
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-sector-state]');if(!b)return;
+ const p=b.closest('.fr-sector-example'), d=JSON.parse(p.dataset.states)[0], i=Number(b.dataset.sectorState), out=p.querySelector('.fr-state-result');
+ p.querySelectorAll('[data-sector-state]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ out.replaceChildren();[['h4',i?'Needs a person':'Routine request'],['p',d[i]],['p',i?'Outcome: Team review requested.':'Outcome: Request recorded for team review.']].forEach(([tag,t])=>{const el=document.createElement(tag);el.textContent=t;out.append(el);});
+});

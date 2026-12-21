@@ -120,7 +120,11 @@ foreach (['admin_post_fern_request_call', 'admin_post_nopriv_fern_request_call']
         $date = sanitize_text_field(wp_unslash($_POST['date'] ?? ''));
         $time = sanitize_text_field(wp_unslash($_POST['time'] ?? ''));
         $notes = sanitize_textarea_field(wp_unslash($_POST['notes'] ?? ''));
-        $zone = new DateTimeZone($region === 'eu' ? 'Europe/Brussels' : 'Europe/London');
+        $allowed_zones = ['Europe/Brussels','Europe/Amsterdam','Europe/Berlin','Europe/Paris','Europe/Madrid','Europe/Rome','Europe/Dublin','Europe/Lisbon','Europe/Athens','Europe/Helsinki','Europe/Warsaw','Europe/Stockholm'];
+        $timezone = sanitize_text_field(wp_unslash($_POST['timezone'] ?? ''));
+        if ($region === 'uk') $timezone = 'Europe/London';
+        elseif (!in_array($timezone, $allowed_zones, true)) $timezone = 'Europe/Brussels';
+        $zone = new DateTimeZone($timezone);
         $when = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $date.' '.$time, $zone);
         $allowed_times = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00'];
         if (!$name || !is_email($email) || !$when || $when->format('Y-m-d H:i') !== $date.' '.$time || $when <= new DateTimeImmutable('now', $zone) || (int)$when->format('N') > 5 || !in_array($time, $allowed_times, true)) {
@@ -128,7 +132,9 @@ foreach (['admin_post_fern_request_call', 'admin_post_nopriv_fern_request_call']
         }
         $id = wp_insert_post(['post_type' => 'fern_call_request', 'post_status' => 'private', 'post_title' => 'Call request: '.$name.' - '.$date.' '.$time]);
         if (is_wp_error($id) || !$id) { wp_safe_redirect(add_query_arg('request', 'invalid', $return)); exit; }
-        foreach (['name'=>$name,'email'=>$email,'organisation'=>$organisation,'date'=>$date,'time'=>$time,'region'=>$region,'notes'=>$notes] as $key=>$value) update_post_meta($id, '_fern_'.$key, $value);
+        $extra = [];
+        foreach (['phone','industry','country','volume'] as $field) $extra[$field] = sanitize_text_field(wp_unslash($_POST[$field] ?? ''));
+        foreach (array_merge(['name'=>$name,'email'=>$email,'organisation'=>$organisation,'date'=>$date,'time'=>$time,'timezone'=>$timezone,'region'=>$region,'notes'=>$notes], $extra) as $key=>$value) update_post_meta($id, '_fern_'.$key, $value);
         $mailed = wp_mail('info@ictlondon.co.uk', 'Answer Fern call request: '.$name, "Name: $name\nEmail: $email\nOrganisation: $organisation\nRegion: $region\nPreferred date and time: $date $time\nNotes: $notes\n\nReview request in WordPress: ".admin_url('post.php?post='.$id.'&action=edit'));
         update_post_meta($id, '_fern_mail_sent', $mailed ? 'yes' : 'no');
         wp_safe_redirect(add_query_arg('request', 'received', $return)); exit;
@@ -138,4 +144,29 @@ foreach (['admin_post_fern_request_call', 'admin_post_nopriv_fern_request_call']
 add_shortcode('fern_team_login', function () {
     if (is_user_logged_in()) return '<div class="fern-team-login"><p>You are signed in to the Answer Fern content workspace.</p><a href="'.esc_url(admin_url()).'">Open the editor</a></div>';
     return '<div class="fern-team-login"><h2>Content team access</h2><p>Use your Answer Fern WordPress editor account. Customer workspace access is arranged separately.</p>'.wp_login_form(['echo'=>false,'redirect'=>admin_url()]).'</div>';
+});
+
+add_shortcode('fern_demo_booking',function($a){
+ $a=shortcode_atts(['region'=>'uk'],$a);$r=$a['region']==='eu'?'eu':'uk';
+ if(get_option('answerfern_booking_url_'.$r,''))return do_shortcode('[fern_booking region="'.$r.'"]');
+ $industry=sanitize_key($_GET['industry']??'');$sectors=fern_ref_sectors($r);
+ $status=sanitize_key($_GET['request']??'');
+ $h='<div class="fr-panel fr-demo"><div class="fr-demo-status" role="status">';
+ if($status==='received')$h.='<h3>Your demo request has been received.</h3><p>Thank you for telling us about your business. Our team will review your request and contact you using the details you provided.</p><p>Your preferred time is not confirmed yet. We will contact you to agree the appointment.</p>';
+ elseif($status)$h.='<p>We could not complete your request. Please check the details and try again.</p>';
+ $h.='</div><form class="fern-booking-form" action="'.esc_url(admin_url('admin-post.php')).'" method="post">'.wp_nonce_field('fern_request_call','fern_booking_nonce',true,false).'<input type="hidden" name="action" value="fern_request_call"><input type="hidden" name="region" value="'.esc_attr($r).'"><div class="fern-honeypot" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>';
+ $h.='<fieldset data-step="0"><legend>Tell us about your business.</legend><label>Full name<input name="name" required autocomplete="name" maxlength="100"></label><label>Work email<input type="email" name="email" required autocomplete="email" maxlength="190"></label><label>Company name<input name="organisation" required maxlength="150" autocomplete="organization"></label><label>Business telephone number, optional<input type="tel" name="phone" autocomplete="tel" maxlength="40"></label><label>Industry<select name="industry" required><option value="">Choose an industry</option>';
+ foreach($sectors as $slug=>$s)$h.='<option value="'.esc_attr($slug).'" '.selected($industry,$slug,false).'>'.esc_html($s[0]).'</option>';
+ $h.='<option value="other">Other</option></select></label><label>Country<input name="country" required autocomplete="country-name" maxlength="100"></label><label>Approximate monthly call volume<input name="volume" type="number" min="0" max="100000000"></label><label>Which calls would you like Fern to handle?<textarea name="notes" maxlength="1500" placeholder="For example, appointment enquiries, after-hours calls or customer follow-ups."></textarea></label><button type="button" data-next>Choose a suitable time</button></fieldset>';
+ $h.='<fieldset data-step="1"><legend>Choose a suitable time.</legend><p>Your preferred time requires confirmation.</p>';
+ if($r==='eu'){
+  $h.='<label>Local time zone<select name="timezone">';
+  foreach(['Europe/Brussels','Europe/Amsterdam','Europe/Berlin','Europe/Paris','Europe/Madrid','Europe/Rome','Europe/Dublin','Europe/Lisbon','Europe/Athens','Europe/Helsinki','Europe/Warsaw','Europe/Stockholm'] as $z)$h.='<option>'.esc_html($z).'</option>';
+  $h.='</select></label>';
+ }else $h.='<input type="hidden" name="timezone" value="Europe/London"><p>Times shown in Europe/London.</p>';
+ $h.='<label>Preferred date<input type="date" name="date" required></label><label>Preferred time<select name="time" required><option value="">Select a time</option>';
+ foreach(['09:00','10:00','11:00','12:00','14:00','15:00','16:00'] as $t)$h.='<option>'.$t.'</option>';
+ $h.='</select></label><button type="button" data-back>Back</button> <button type="button" data-next>Review your details</button></fieldset><fieldset data-step="2"><legend>Review your details.</legend><div data-review></div>';
+ $keys=fern_turnstile_keys();if($keys['site']&&$keys['secret'])$h.='<div class="fern-booking-turnstile"><div class="cf-turnstile" data-sitekey="'.esc_attr($keys['site']).'"></div></div>';
+ return $h.'<button type="button" data-back>Back</button> <button type="submit">Request my demo</button><p>See our <a href="'.esc_url(home_url('/'.$r.'/privacy/')).'">privacy notice</a> for information about your details.</p></fieldset></form></div>';
 });
