@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/booking.php';
+require_once __DIR__.'/journey.php';
 function fern_app_url() { return 'https://app.answerfern.com/'; }
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -33,8 +34,8 @@ add_filter('language_attributes', function ($attributes) {
     return preg_replace('/lang="[^"]+"/', 'lang="'.$language.'"', $attributes);
 });
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '2.9.5');
-    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '2.9.5', true);
+    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '3.0.0');
+    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '3.0.0', true);
 });
 add_action('wp_head', function () {
     echo '<link rel="icon" type="image/svg+xml" href="'.esc_url(get_stylesheet_directory_uri().'/fern-favicon.svg').'">';
@@ -106,7 +107,7 @@ add_filter('the_content', function ($content) {
     $path = get_page_uri(get_queried_object_id());
     if (in_array($path, ['uk/pricing','eu/pricing'], true)) {
         $region = $path === 'eu/pricing' ? 'eu' : 'uk';
-        return $content.'<section class="fern-calculator-section"><div class="fern-calculator-inner">'.do_shortcode('[fern_call_calculator region="'.$region.'"]').'</div></section>';
+        return $content;
     }
     if (!in_array($path, ['uk/guides', 'eu/guides'], true)) return $content;
     $guides = get_pages(['parent'=>get_queried_object_id(), 'sort_column'=>'post_date', 'sort_order'=>'DESC', 'post_status'=>'publish']);

@@ -58,6 +58,7 @@ function af_block($b) {
     if (str_starts_with($b['type'],'h')) return af_heading($b['text'],$b['type']);
     return af_text($b['text']);
 }
+require __DIR__.'/seed-journey.php';
 function af_save($id, $elements) {
     update_post_meta($id, '_elementor_edit_mode', 'builder');
     update_post_meta($id, '_elementor_template_type', 'wp-page');
@@ -122,11 +123,58 @@ foreach (['uk','eu'] as $region) {
     af_page($region.'/handover','Handover',[af_container([af_widget('heading',['title'=>'Clean handover. Clear reporting.','header_size'=>'h1']),af_widget('text-editor',['editor'=>'Pass caller context and next steps to your team.'])],'fern-section')]);
     $old_signin = get_page_by_path($region.'/sign-in');
     if ($old_signin && $old_signin->post_status === 'publish') wp_update_post(['ID'=>$old_signin->ID,'post_status'=>'draft']);
+    af_seed_story_pages($region);
 }
 $content_file = is_file(__DIR__.'/content.json') ? __DIR__.'/content.json' : '/content.json';
 $pages=json_decode(file_get_contents($content_file),true);
 usort($pages, function($a,$b) { return substr_count($a['path'],'/') <=> substr_count($b['path'],'/'); });
 foreach ($pages as $page) {
+    $region=str_starts_with($page['path'],'/eu/')?'eu':'uk';
+    $base=home_url('/'.$region.'/');
+    if (str_starts_with($page['path'],'/'.$region.'/industry/')) {
+        if (af_seed_industry_story($page,$region)) continue;
+    }
+    if (in_array($page['path'],['/'.$region.'/privacy/','/'.$region.'/terms/','/'.$region.'/cookies/'],true)) {
+        $label=ucfirst(trim(str_replace('/'.$region.'/','',$page['path']),'/'));
+        af_page($page['path'],'Answer Fern '.$label.' notice',[
+          af_container([af_heading('Answer Fern '.$label.' notice','h1'),af_text('This notice is being prepared for the '.strtoupper($region).' service.')],'fern-page-intro'),
+          af_story_section('Review status','Contact us about this notice','Answer Fern is a product of ICT London. The responsible entity must approve the final wording before launch. For questions, contact ICT London.',null,['Email ICT London'=>'mailto:info@ictlondon.co.uk','Trust information'=>$base.'trust/'])
+        ],'Answer Fern '.strtoupper($region).' notice review status.',19);
+        continue;
+    }
+    if (in_array(basename(trim($page['path'],'/')),['delivery','refunds','telecom-compliance'],true)) {
+        $legacy=get_page_by_path(trim($page['path'],'/'));
+        if ($legacy) wp_update_post(['ID'=>$legacy->ID,'post_status'=>'draft']);
+        continue;
+    }
+    if ($page['path']==='/'.$region.'/try-fern/') {
+        af_page($page['path'],'Explore a call with Fern',[
+          af_container([af_heading('Try an appointment conversation','h1'),af_text('Choose a caller reply to explore how the example changes.')],'fern-page-intro'),
+          af_story_section('Fictional example','Choose the next reply','This written simulation uses sample information.',af_journey_widget('appointment',$region)),
+          af_story_section('Your own scenario','Discuss a call with our team','Bring your greeting, opening hours and handover rules.',null,['Book a call'=>$base.'book-call/'])
+        ],'Explore a fictional appointment conversation.',18);
+        continue;
+    }
+    if (in_array($page['path'], ['/uk/','/eu/'], true)) {
+        af_page($page['path'],'Answer Fern AI receptionist',af_story_home($region),'Explore how Answer Fern handles reception calls, handovers and follow-ups.',20);
+        continue;
+    }
+    if ($page['path']==='/'.$region.'/pricing/') {
+        $sections=[af_container([af_heading('Answer Fern pricing','h1'),af_text('Explore the costs of a reception workflow for your team.')],'fern-page-intro'),
+            af_story_section('Cost example','Estimate a month of calls','Change the call volume and duration to explore illustrative costs.',af_journey_widget('pricing',$region),['Discuss your requirements'=>$base.'book-call/'])];
+        af_page($page['path'],'Answer Fern pricing',$sections,'Explore illustrative subscription and usage costs.',16);
+        continue;
+    }
+    if ($page['path']==='/'.$region.'/features/') {
+        $sections=[af_container([af_heading('Answer Fern features','h1'),af_text('Follow a call from the greeting through to the team’s next action.')],'fern-page-intro')];
+        foreach (['appointment'=>'Appointment changes','setup'=>'Agent controls','outbound'=>'Enquiry follow-up','handover'=>'Human handover','record'=>'After-call records','analytics'=>'Call analytics','languages'=>'Languages','integrations'=>'Connections'] as $key=>$title) {
+            $sections[]=af_story_section('Product example',$title,'Explore the example and choose a different outcome.',af_journey_widget($key,$region));
+            if ($key==='setup') $sections[count($sections)-1]['elements'][]=af_widget('shortcode',['shortcode'=>'[fern_script_lab]','css_classes'=>'fj-lab-widget']);
+        }
+        $sections[]=af_story_section('Your next step','Discuss your call workflow','Bring a scenario from your business.',null,['Book a call'=>$base.'book-call/']);
+        af_page($page['path'],'Answer Fern features',$sections,'Explore Answer Fern call handling and agent controls.',19);
+        continue;
+    }
     if (str_contains($page['path'], '/book-demo/')) {
         $old_page = get_page_by_path(trim($page['path'], '/'));
         if ($old_page && $old_page->post_status === 'publish') wp_update_post(['ID'=>$old_page->ID, 'post_status'=>'draft']);
@@ -224,6 +272,31 @@ foreach ($pages as $page) {
     }
     $seed_version = $is_home ? ($page['path']==='/eu/' ? 17 : 16) : (str_contains($page['path'],'/features/') ? 16 : 15);
     af_page($page['path'],af_copy($page['title']),$containers,af_copy($page['description']),$seed_version);
+}
+foreach (['uk','eu'] as $region) {
+    $base=home_url('/'.$region.'/');
+    af_page($region.'/conversation','Appointment conversation',[
+      af_container([af_heading('Appointment conversation','h1'),af_text('Explore the fictional Alder Dental call.')],'fern-page-intro'),
+      af_story_section('Fictional example','Choose a reply','See how the caller’s preference changes the next step.',af_journey_widget('appointment',$region),['Discuss your workflow'=>$base.'book-call/'])
+    ],'Explore an appointment conversation.',18);
+    af_page($region.'/handover','Human handover',[
+      af_container([af_heading('When a caller needs a person','h1'),af_text('Choose how reception responds to a handover request.')],'fern-page-intro'),
+      af_story_section('Fictional example','Check staff availability','Explore the available and busy routes.',af_journey_widget('handover',$region)),
+      af_story_section('After the call','Review the next action','See what the team could receive.',af_journey_widget('record',$region),['Discuss your rules'=>$base.'book-call/'])
+    ],'Explore call handover and callback examples.',18);
+    $guides=[
+      'plan-a-human-handover'=>['Plan a human handover','Choose the person or team responsible for each type of exception.','Test a caller asking for a person when the team is available and again when it is busy.','Agree who owns callback requests and what information they need.'],
+      'prepare-a-reception-pilot'=>['Prepare a reception pilot','Choose one common call and write down the approved answers.','Test a change of preference and a request for a person.','Review the sample record with the team before expanding the pilot.']
+    ];
+    if ($region==='uk') $guides['uk-phone-number-planning']=['Plan UK phone routing','List the numbers your customers already use and ask your provider about forwarding and porting.','Ofcom describes 01 and 02 as geographic numbers and 03 as UK wide numbers. Check your provider’s charges.','Read the Ofcom guidance before changing a published number.'];
+    foreach ($guides as $slug=>[$title,$a,$b,$c]) {
+        $sections=[af_container([af_heading($title,'h1'),af_text('A practical Answer Fern guide for '.strtoupper($region).' teams.')],'fern-page-intro'),
+          af_story_section('Step 1','Prepare the route',$a),
+          af_story_section('Step 2','Test the exception',$b),
+          af_story_section('Step 3','Review the outcome',$c,null,['Explore the call example'=>$base.'try-fern/'])];
+        if ($slug==='uk-phone-number-planning') $sections[]=af_story_section('Reference','Ofcom guidance','Check the current guidance on phone numbers and call costs.',null,['Read Ofcom guidance'=>'https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/phone-numbers-and-call-costs']);
+        af_page($region.'/guides/'.$slug,$title,$sections,$a,18);
+    }
 }
 flush_rewrite_rules();
 WP_CLI::success('Regional pages and Elementor templates created.');

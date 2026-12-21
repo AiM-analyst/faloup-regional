@@ -53,3 +53,54 @@ document.addEventListener('input', (event) => {
   const panel = event.target.closest('.fern-call-calculator');
   if (panel) updateFernCalculator(panel);
 });
+
+function updateJourneyPrice(panel) {
+  const input=key=>panel.querySelector('[data-price-input="'+key+'"]').value;
+  const bounded=(key,min,max)=>Math.max(min,Math.min(max,Number(input(key))||0));
+  const calls=Math.floor(bounded('calls',1,10000)), seconds=bounded('seconds',1,3600);
+  const units=calls*Math.ceil(seconds/30), pay=units*Number(panel.dataset.pay);
+  const usage=units*Number(panel.dataset.starter), fee=Number(panel.dataset.fee);
+  const extra=bounded('numbers',0,100)*bounded('numberfee',0,10000)+bounded('transfers',0,100000)*bounded('transferfee',0,10000);
+  const tax=bounded('tax',0,100)/100;
+  const money=n=>panel.dataset.currency+n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const results={pay,usage,fee,extra,paytotal:(pay+extra)*(1+tax),total:(fee+Math.max(0,usage-fee)+extra)*(1+tax)};
+  panel.querySelectorAll('[data-price-result]').forEach(el=>el.textContent=money(results[el.dataset.priceResult]));
+  panel.querySelector('.fj-price-detail').textContent=calls+' calls × '+Math.ceil(seconds/30)+' units = '+units+' units. Totals include only the charges and tax entered above.';
+}
+document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.fj-price').forEach(updateJourneyPrice));
+document.addEventListener('click',event=>{
+  const choice=event.target.closest('[data-choice]');
+  if (choice) {
+    const panel=choice.closest('.fj-panel'), choices=JSON.parse(panel.dataset.choices);
+    const c=choices[Number(choice.dataset.choice)];
+    panel.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b===choice)));
+    const result=panel.querySelector('.fj-result');
+    result.querySelector('h4').textContent=c[1];
+    result.querySelectorAll('p')[0].textContent=c[2];
+    result.querySelector('.fj-outcome').textContent=c[3];
+  }
+  const day=event.target.closest('[data-day]');
+  if (day) {
+    const panel=day.closest('.fj-analytics'), d=JSON.parse(panel.dataset.days)[Number(day.dataset.day)];
+    panel.querySelectorAll('[data-day]').forEach(b=>b.setAttribute('aria-pressed',String(b===day)));
+    panel.querySelector('.fj-day-title').textContent=d[0]+': '+d[1]+' calls';
+    panel.querySelector('.fj-day-desc').textContent=d[2]+' bookings, '+d[3]+' callbacks and '+d[4]+' other outcomes.';
+    panel.querySelectorAll('[data-metric]').forEach(x=>x.textContent=d[Number(x.dataset.metric)]);
+  }
+});
+document.addEventListener('input',event=>{
+  const panel=event.target.closest('.fj-price');
+  if(panel) updateJourneyPrice(panel);
+});
+function updateFernLab(panel) {
+  const value=key=>panel.querySelector('[data-lab="'+key+'"]').value.trim();
+  const question=value('question');
+  const reply=question==='hours' ? 'Our opening hours are '+(value('hours')||'not yet supplied')+'.' :
+    question==='person' ? 'I can check whether a colleague is available.' : 'I can ask a colleague to help with that.';
+  panel.querySelector('[data-lab-result]').textContent=(value('greeting')||'Greeting not supplied')+' '+reply;
+}
+document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.fj-lab').forEach(updateFernLab));
+document.addEventListener('input',event=>{
+  const panel=event.target.closest('.fj-lab');
+  if(panel) updateFernLab(panel);
+});
