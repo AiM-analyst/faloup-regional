@@ -17,7 +17,6 @@ with sync_playwright() as pw:
   an=p.locator('.fr-analytics');an.locator('[data-select-day="3"]').click();assert '18 of 22' in an.inner_text();an.locator('[data-select-day="-1"]').click()
   for typ in ['.fr-language','.fr-choice[data-type="integrations"]']:
    for x in p.locator(typ+' [data-state]').all():x.click()
-  p.locator('[data-region-switch]').select_option(label='Europe — English' if r=='uk' else 'United Kingdom — English')
   p.wait_for_url('**/'+('eu' if r=='uk' else 'uk')+'/')
   p.goto(f'{base}/{r}/pricing/',wait_until='domcontentloaded');p.locator('[data-cost="calls"]').fill('2000')
   p.goto(f'{base}/{r}/industry/',wait_until='domcontentloaded');p.locator('[data-industry-search]').fill('healthcare');assert p.locator('[data-industry-card]:visible').count()==1

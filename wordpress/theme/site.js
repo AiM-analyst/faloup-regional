@@ -220,7 +220,6 @@ function renderTry(p){
 }
 document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.fr-try').forEach(renderTry));
 document.addEventListener('click',e=>{if(e.target.matches('[data-restart]')){const p=e.target.closest('.fr-try');p.querySelector('[data-workflow]').value='0';renderTry(p);}});
-document.addEventListener('change',e=>{if(e.target.matches('[data-region-switch]'))location.assign(e.target.value);});
 document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.fr-recording audio').forEach(audio=>{
  const p=audio.closest('.fr-recording');
  p.querySelectorAll('[data-cue]').forEach(b=>b.addEventListener('click',()=>{audio.currentTime=Number(b.dataset.cue);audio.play().catch(()=>{});}));

@@ -225,17 +225,6 @@ add_shortcode('fern_footer',function($a){
  foreach(['Privacy'=>'privacy/','Terms'=>'terms/','Cookies'=>'cookies/','Data protection'=>'trust/'] as $label=>$path)$h.='<a href="'.esc_url($b.$path).'">'.esc_html($label).'</a>';
  return $h.'</div></footer>';
 });
-add_shortcode('fern_region_switch',function(){
- $path=trim(parse_url($_SERVER['REQUEST_URI']??'/ ',PHP_URL_PATH),'/');
- $suffix=preg_replace('~^(uk|eu)(/|$)~','',$path);
- $h='<label class="fr-region">Region <select aria-label="Region" data-region-switch>';
- foreach(['uk'=>'United Kingdom — English','eu'=>'Europe — English'] as $r=>$label){
-   $target=get_page_by_path($r.($suffix?'/'.$suffix:''));
-   $url=$target&&$target->post_status==='publish'?get_permalink($target):home_url('/'.$r.'/');
-   $h.='<option value="'.esc_url($url).'" '.selected(str_starts_with($path,$r),true,false).'>'.esc_html($label).'</option>';
- }
- return $h.'</select></label>';
-});
 add_shortcode('fern_ref_guides',function($a){
  $a=shortcode_atts(['region'=>'uk'],$a);$r=$a['region']==='eu'?'eu':'uk';$b=home_url('/'.$r.'/guides/');
  $titles=['prepare-for-an-ai-voice-agent'=>'Preparing for an AI voice agent','after-hours-calls'=>'Handling calls outside opening hours','human-handover'=>'Planning human handovers','cost-of-1000-calls'=>'Estimating call costs','run-a-business-pilot'=>'Running a business pilot','multilingual-conversations'=>'Planning multilingual conversations'];

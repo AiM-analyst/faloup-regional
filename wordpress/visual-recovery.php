@@ -11,8 +11,7 @@ foreach($pages as $page){
    foreach($items as &$n){
     if(str_contains($n['settings']['css_classes']??'','fern-nav')){
      $items2=[];
-     foreach($n['elements'] as $child)if(($child['settings']['text']??'')!=='Home')$items2[]=$child;
-     if(!str_contains(wp_json_encode($items2),'fern_region_switch'))$items2[]=['id'=>substr(md5(uniqid('',true)),0,8),'elType'=>'widget','widgetType'=>'shortcode','settings'=>['_css_classes'=>'fr-region-widget','shortcode'=>'[fern_region_switch]'],'elements'=>[]];
+     foreach($n['elements'] as $child)if(($child['settings']['text']??'')!=='Home' && !str_contains(wp_json_encode($child),'fern_region_switch'))$items2[]=$child;
      $n['elements']=$items2;
     }elseif(!empty($n['elements']))$walk($n['elements']);
    }

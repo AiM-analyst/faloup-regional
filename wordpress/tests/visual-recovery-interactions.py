@@ -70,10 +70,8 @@ with sync_playwright() as p:
   page.locator('[data-industry-filter]').select_option('Appointments')
   assert 0<page.locator('[data-industry-card]:visible').count()<16
   page.goto(f'{args.base}/{r}/',wait_until='networkidle')
-  other='eu' if r=='uk' else 'uk'
-  sel=page.locator('[data-region-switch]');val=sel.locator('option').evaluate_all('(els)=>els.map(e=>e.value)')
-  dest=next(v for v in val if f'/{other}/' in v)
-  sel.select_option(dest);page.wait_for_url(f'**/{other}/')
+  assert page.locator('[data-region-switch]').count()==0
+  assert page.locator('.fern-header .fern-wordmark').get_attribute('href').endswith('/'+r+'/')
   assert not errors, errors
   print(r, 'PASS',len(keys),'recordings, interactions, region navigation',flush=True)
   page.close()
