@@ -12,3 +12,18 @@
 .afv-duration{display:block;margin:10px 0}.afv-note{font-size:14px}.afv-lab-link{margin-top:16px}
 #speak-fern,#listen-fern,#build-fern,#practice-fern{scroll-margin-top:110px}
 @media(max-width:760px){.afv-try-nav{grid-template-columns:1fr 1fr}}@media(max-width:450px){.afv-try-nav{grid-template-columns:1fr}}
+.afp-player{background:#fff;color:#09252e;border:1px solid #a9c7b8;border-radius:20px;padding:clamp(18px,2.2vw,32px);min-width:0;margin:12px 0}
+.afp-heading span,.afp-select{font-size:14px;color:#31564e;font-weight:650}
+.afp-heading h3{margin:5px 0;font-size:clamp(22px,2vw,30px);line-height:1.2}
+.afp-heading p{margin:0 0 12px;color:#34545a}
+.afp-select{display:grid;gap:6px;margin-bottom:14px}
+.afp-select select{width:100%;padding:10px;border:1px solid #82a89a;border-radius:8px;background:white;color:#09252e;font:inherit}
+.afp-controls,.afp-chapters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0}
+.afp-controls button,.afp-chapters button{background:#12343a;color:white;border:1px solid #12343a;border-radius:20px;padding:9px 14px;font:inherit;cursor:pointer}
+.afp-chapters button{background:#f1f7f1;color:#174c3d;border-color:#82a89a;font-size:14px}
+.afp-controls [data-afp-seek]{flex:1;min-width:75px;accent-color:#287257}
+.afp-volume{display:flex;align-items:center;gap:5px;font-size:13px}.afp-volume input{width:65px;accent-color:#287257}
+.afp-excerpt{padding:14px;background:#e2f0e8;border-radius:10px;line-height:1.5}
+.afp-outcome{font-size:15px;font-weight:650;color:#225d49}
+.afp-player summary{cursor:pointer;color:#225d49;font-weight:700;padding:8px 0}
+.afp-player button:focus-visible,.afp-player input:focus-visible,.afp-player summary:focus-visible{outline:3px solid #287257;outline-offset:3px}

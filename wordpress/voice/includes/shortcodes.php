@@ -11,22 +11,8 @@ function afv_audio_allowed(){
  return getenv('ANSWERFERN_AUDIO_RIGHTS_CONFIRMED')==='1' || get_option('answerfern_audio_rights_confirmed')==='1' || wp_get_environment_type()==='local';
 }
 add_shortcode('answerfern_audio',function($a){
- $a=shortcode_atts(['scenario'=>'appointment','region'=>'uk'],$a);$r=afv_region($a['region']);
- $manifest=afv_manifest();$key=$a['scenario'];
- if($key==='appointment')$key.='-'.$r;
- elseif($r==='eu'&&isset($manifest[$key.'-eu']))$key.='-eu';
- $s=$manifest[$key]??null;
- if(!$s)return '<p>Recording unavailable.</p>';
- $file=AFV_DIR.'assets/audio/'.$s['file'];$id=((array)get_option('answerfern_voice_media',[]))[$s['file']]??0;
- $url=$id?wp_get_attachment_url($id):AFV_URL.'assets/audio/'.$s['file'];
- if(!afv_audio_allowed()||(!$id&&!is_file($file)))return '<p class="afv-note">The recording is awaiting publication approval.</p>';
- $html='<div class="afv-player"><h3>'.esc_html($a['scenario']==='appointment'?"Maya's appointment call":$s['title']).'</h3><p>Customer conversation</p><audio controls preload="metadata" src="'.esc_url($url).'"></audio><div class="afv-moments">';
- $moments=$a['scenario']==='appointment'?['The appointment request','A change of preference','The agreed appointment']:['Opening request','Conversation continues','Agreed next step'];
- $indices=$a['scenario']==='appointment'?[0,2,5]:[0,(int)(count($s['turns'])/2),count($s['turns'])-1];
- foreach($moments as $i=>$label)$html.='<button type="button" data-time="'.esc_attr($s['turns'][$indices[$i]]['start']).'">'.esc_html($label).'</button>';
- $html.='</div><button type="button" data-restart-audio>Restart</button><span class="afv-duration"></span><div class="afv-transcript">';
- foreach($s['turns'] as $t)$html.='<p data-start="'.esc_attr($t['start']).'" data-end="'.esc_attr($t['end']).'"><strong>'.esc_html($t['speaker']).'</strong> '.esc_html($t['text']).'</p>';
- return $html.'</div><p><strong>Outcome:</strong> '.esc_html($a['scenario']==='appointment'?($r==='eu'?'Appointment arranged for Thursday at 16:30.':'Appointment arranged for Thursday at 4:30 pm.'):$s['outcome']).'</p></div>';
+ $a=shortcode_atts(['scenario'=>'appointment','region'=>'uk'],$a);
+ return afp_player([sanitize_key($a['scenario'])],afv_region($a['region']));
 });
 function afv_trial($r,$workflow='appointment',$builder=false){
  $r=afv_region($r);$workflow=in_array($workflow,afv_config('regions')['workflows'],true)?$workflow:'appointment';
@@ -55,18 +41,12 @@ add_shortcode('answerfern_voice_selector',function($a){$a=shortcode_atts(['regio
 add_shortcode('answerfern_conversation_review',function(){return '<p>Call reviews appear after a live conversation ends.</p>';});
 add_shortcode('answerfern_recordings',function($a){
  $a=shortcode_atts(['region'=>'uk'],$a);$r=afv_region($a['region']);
- $html='<div id="listen-fern" class="afv-recordings" data-region="'.$r.'"><label>Explore another conversation <select data-recording-select>';
- foreach(['appointment'=>'Appointment booking','support'=>'Customer support','handover'=>'Engineer callback','sales'=>'Sales enquiries','outbound'=>'Outbound follow-up','multilingual'=>'Multilingual conversation','declined'=>'Callback declined','multilingual-german'=>'German conversation','multilingual-dutch'=>'Dutch conversation'] as $k=>$v)$html.='<option value="'.$k.'">'.esc_html($v).'</option>';
- $html.='</select></label>';
- foreach(['appointment','support','handover','sales','outbound','multilingual','declined','multilingual-german','multilingual-dutch'] as $k){
-  $html.='<section data-recording="'.$k.'" '.($k==='appointment'?'':'hidden').'>'.do_shortcode('[answerfern_audio scenario="'.$k.'" region="'.$r.'"]').'</section>';
- }
- return $html.'<a data-try-link href="'.esc_url(home_url('/'.$r.'/try-fern/?workflow=appointment')).'">Try this conversation</a></div>';
+ return '<div id="listen-fern">'.afp_player(['appointment','support','handover','sales','outbound','multilingual','declined','multilingual-german','multilingual-dutch'],$r,true).'</div>';
 });
 add_shortcode('answerfern_try',function($a){
  $a=shortcode_atts(['region'=>'uk'],$a);$r=afv_region($a['region']);
  $workflow=sanitize_key($_GET['workflow']??'appointment');if(!in_array($workflow,afv_config('regions')['workflows'],true))$workflow='appointment';
- return '<nav class="afv-try-nav" aria-label="Ways to try Fern"><a href="#speak-fern"><strong>Speak to Fern</strong><span>Have a live conversation and explore how Fern responds to your questions.</span></a><a href="#listen-fern"><strong>Listen to a conversation</strong><span>Hear a customer call and follow the conversation transcript.</span></a><a href="#build-fern"><strong>Try your own business</strong><span>Configure a sample agent using your own business information.</span></a><a href="#practice-fern"><strong>Try guided practice</strong><span>Choose different customer responses and explore the possible outcomes.</span></a></nav><section id="speak-fern"><h2>Speak to Fern</h2>'.afv_trial($r,$workflow==='custom'?'appointment':$workflow).'</section><section id="listen-fern"><h2>Recorded conversations</h2>'.do_shortcode('[answerfern_recordings region="'.$r.'"]').'</section><section id="build-fern"><h2>Try Fern with your business</h2><p>This is a demonstration agent. It does not connect to your live business systems or make real appointments.</p>'.afv_trial($r,'custom',true).'</section><section id="practice-fern"><h2>Guided practice</h2>'.do_shortcode('[fern_try region="'.$r.'"]').'</section>';
+ return '<nav class="afv-try-nav" aria-label="Ways to try Fern"><a href="#speak-fern"><strong>Speak to Fern</strong><span>Have a live conversation and explore how Fern responds to your questions.</span></a><a href="#listen-fern"><strong>Listen to a conversation</strong><span>Hear a customer call and follow the conversation transcript.</span></a><a href="#build-fern"><strong>Try your own business</strong><span>Configure a sample agent using your own business information.</span></a><a href="#practice-fern"><strong>Try guided practice</strong><span>Choose different customer responses and explore the possible outcomes.</span></a></nav><section id="speak-fern"><h2>Speak to Fern</h2>'.afv_trial($r,$workflow==='custom'?'appointment':$workflow).'</section><section class="recorded-conversations"><h2>Recorded conversations</h2>'.do_shortcode('[answerfern_recordings region="'.$r.'"]').'</section><section id="build-fern"><h2>Try Fern with your business</h2><p>This is a demonstration agent. It does not connect to your live business systems or make real appointments.</p>'.afv_trial($r,'custom',true).'</section><section id="practice-fern"><h2>Guided practice</h2>'.do_shortcode('[fern_try region="'.$r.'"]').'</section>';
 });
 add_shortcode('answerfern_lab_link',function($a){
  $a=shortcode_atts(['region'=>'uk'],$a);$r=afv_region($a['region']);

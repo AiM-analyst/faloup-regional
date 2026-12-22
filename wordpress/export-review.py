@@ -42,7 +42,7 @@ def export_page(url, output, pending):
     path = urlsplit(url).path
     soup = BeautifulSoup(read(url), "html.parser")
     for tag in list(soup.find_all("script")):
-        if tag.get("id") not in {"answerfern-interactions-js", "answerfern-voice-js"}:
+        if tag.get("id") not in {"answerfern-interactions-js", "answerfern-voice-js", "answerfern-player-js"}:
             tag.decompose()
     for tag in list(soup.find_all("link")):
         rel = tag.get("rel", [])

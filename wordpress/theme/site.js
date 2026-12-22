@@ -139,11 +139,14 @@ function renderEnquiries(panel,filter=0,selected=0){
   const list=panel.querySelector('.fr-row-list'), detail=panel.querySelector('.fr-row-detail');
   list.replaceChildren();
   if(!visible.some(([,i])=>i===selected))selected=visible[0]?.[1];
-  visible.forEach(([r,i])=>{const b=document.createElement('button');b.type='button';b.dataset.row=String(i);b.dataset.currentFilter=String(filter);b.setAttribute('aria-pressed',String(i===selected));b.textContent=r[0]+' · '+r[2];list.append(b);});
+  visible.forEach(([r,i])=>{
+   const b=document.createElement('button');b.type='button';b.dataset.row=String(i);b.dataset.currentFilter=String(filter);b.setAttribute('aria-pressed',String(i===selected));
+   r.slice(0,4).forEach(v=>{const cell=document.createElement('span');cell.textContent=v;b.append(cell);});list.append(b);
+  });
   const r=rows[selected];detail.replaceChildren();
-  if(r) for(const [label,value] of [['Customer name',r[0]],['Enquiry',r[1]],['Conversation outcome',r[2]],['Follow-up requirement',r[2]==='No further action'?'None':'Review as indicated'],['Next action',r[3]]]){
-    const p=document.createElement('p');p.textContent=label+': '+value;detail.append(p);
-  }
+  if(r){const title=document.createElement('strong');title.textContent=r[0];detail.append(title);
+   const p=document.createElement('p');p.textContent=r[4];detail.append(p);}
+
 }
 function renderRefLab(panel){
   const q=Number(panel.querySelector('[data-question]').value), greeting=panel.querySelector('[data-greeting]').value, hours=panel.querySelector('[data-hours]').value;
@@ -246,3 +249,55 @@ document.addEventListener('click',e=>{
   p.querySelectorAll('audio').forEach(a=>a.pause());p.hidden=p.dataset.languagePanel!==code;
  });
 });
+
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelectorAll('.fr-integrations').forEach(p=>{
+  const data=JSON.parse(p.dataset.destinations);
+  const select=key=>{
+   const row=data[key];
+   if(!Array.isArray(row)||row.length!==3||row.some(v=>typeof v!=='string'))return;
+   p.querySelector('[data-dest-record]').textContent=row[0];
+   p.querySelector('[data-dest-title]').textContent=row[1];
+   p.querySelector('[data-dest-action]').textContent=row[2];
+   p.querySelectorAll('[data-destination]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.destination===key)));
+  };
+  p.querySelectorAll('[data-destination]').forEach(b=>b.onclick=()=>select(b.dataset.destination));
+  select(Object.keys(data)[0]);
+ });
+ document.querySelectorAll('.fr-language-stories[data-languages]').forEach(p=>{
+  const langs=JSON.parse(p.dataset.languages), keys={fr:'multilingual',de:'multilingual-german',nl:'multilingual-dutch'};
+  const select=code=>{
+   if(!langs[code])return;
+   const [name,,reply]=langs[code];
+   p.querySelector('[data-lang-request]').textContent='Sofia: Could we continue in '+name+'?';
+   p.querySelector('[data-lang-response]').textContent='Fern: '+reply;
+   p.querySelector('[data-lang-translation]').textContent='English: Of course. Which property would you like to view?';
+   p.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===code)));
+   p.querySelector('.afp-player')?.afpLoad?.(keys[code]);
+   const link=p.querySelector('a.fr-inline');if(link){const u=new URL(link.href);u.searchParams.set('language',code);link.href=u.href;}
+  };
+  p.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>select(b.dataset.lang));
+  select('fr');
+ });
+ document.querySelectorAll('.fr-choice[data-type="handover"]').forEach(p=>{
+  const holder=p.parentElement.querySelector('.fr-handover-audio');
+  const update=i=>{
+   if(!holder)return;
+   const player=holder.querySelector('.afp-player');
+   holder.hidden=i===0;
+   if(i===0){player?.querySelector('audio')?.pause();return;}
+   player?.afpLoad?.(i===1?'handover':'declined');
+  };
+  p.querySelectorAll('[data-state]').forEach(b=>b.addEventListener('click',()=>update(Number(b.dataset.state))));
+ });
+});
+document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('[data-usage]').forEach(p=>{
+ const update=()=>{
+  const calls=Math.max(0,Math.min(1000000,Number(p.querySelector('[data-usage-calls]').value)||0));
+  const seconds=Math.max(1,Math.min(86400,Number(p.querySelector('[data-usage-seconds]').value)||1));
+  const interval=Number(p.querySelector('[data-usage-interval]').value);
+  const fmt=n=>n.toLocaleString('en-GB',{maximumFractionDigits:1});
+  p.querySelector('.fr-usage-result').textContent=fmt(calls*seconds/60)+' conversation minutes · '+fmt(calls*Math.ceil(seconds/interval)*interval/60)+' illustrative billable minutes per month';
+ };
+ p.addEventListener('input',update);p.addEventListener('change',update);update();
+}));

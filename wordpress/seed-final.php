@@ -15,7 +15,7 @@ function af_final_home($r) {
  $sections=[$hero];
  $problem=fr_sec('An everyday business problem','The phone rings. But your team is already busy.',
   $eu?'A customer needs to reschedule an appointment. Another has a question about your services. Someone else is waiting for a quotation. Each conversation matters, even when your team is occupied.':'A customer needs to rearrange an appointment. Another wants to know your opening hours. Someone else is waiting for a quotation. Each conversation matters, even when your team cannot stop what they are doing.');
- $problem['elements'][]=af_html('<div class="fr-problem"><p>An appointment needs changing.</p><p>A customer needs an answer.</p><p>A new enquiry needs following up.</p></div>');
+ $problem['elements'][]=fr_shortcode('[fern_problem]');
  $problem['elements'][]=af_text('What if these conversations could continue without interrupting your team?','fj-summary');$sections[]=$problem;
  $s=fr_sec('Start with a conversation',$eu?'Maya needs a different appointment time.':"Thursday morning doesn't suit Maya.",
  $eu?'Maya calls Alder Dental to reschedule her appointment. The first available time does not fit her schedule. Listen to how Fern responds when she asks for an alternative.':"Maya calls Alder Dental to rearrange her appointment. The first available time doesn't work for her. Listen to how Fern responds when she asks for another option.",
@@ -26,21 +26,14 @@ function af_final_home($r) {
  $s['elements'][]=af_text('But how does Fern know what your business can offer?','fj-summary');$sections[]=$s;
  $s=fr_sec('Built around your business','Your business. Your answers. Your rules.',
  $eu?'Give Fern the information your team already uses: your customer greeting, opening hours, available services and rules for involving a team member.':"Give Fern the information your team already uses: how you greet customers, when you're open, what services you offer and when someone needs to step in.",fr_widget('setup',$r));
- $s['elements'][]=fr_shortcode('[answerfern_lab_link region="'.$r.'"]');
  $s['elements'][]=af_text('Answering the question is only part of the job. The next step matters too.','fj-summary');$sections[]=$s;
  $s=fr_sec('From enquiry to opportunity','Keep the conversation moving after the first call.',
  $eu?'A customer requests a quotation. Another wants to discuss a new order. Fern can collect the information your team needs and identify the next action, helping enquiries progress without unnecessary repetition.':'A customer requests a quotation. Another wants to discuss a new order. Fern can collect the details your team needs and identify the next action, so enquiries do not have to start from the beginning again.',fr_widget('outbound',$r));
- $s['elements'][]=fr_shortcode('[fern_sales_image]');
- $s['elements'][]=af_heading('A buyer requests a quote for 250 mounting brackets.','h3');
- $s['elements'][]=af_text('Listen to how Fern collects the quantity, specification, delivery requirements and preferred follow-up time.');
- $s['elements'][]=fr_shortcode('[answerfern_audio scenario="sales" region="'.$r.'"]');
  $s['elements'][]=af_container([af_button('Try a sales enquiry',$b.'try-fern/?workflow=sales#speak-fern')],'fj-links',false);
  $s['elements'][]=af_text('Some conversations need more than an answer. They need a person.','fj-summary');$sections[]=$s;
  $s=fr_sec('People remain part of the conversation','Know when a person needs to take over.',
  $eu?'Not every customer question should be handled by an AI agent. When a conversation requires specialist knowledge, an exception or personal assistance, Fern can follow your handover rules.':'Not every customer question should be handled by an AI agent. When a conversation needs specialist knowledge, an exception or a personal response, Fern can follow your handover rules.',fr_widget('handover',$r),['Explore a human handover'=>$b.'try-fern/?workflow=handover#speak-fern']);
  $s['elements'][]=af_text('The examples simulate handovers. A telephone transfer requires a supported connection.');
- $s['elements'][]=fr_shortcode('[answerfern_audio scenario="handover" region="'.$r.'"]');
- $s['elements'][]=fr_shortcode('[answerfern_audio scenario="declined" region="'.$r.'"]');
  $s['elements'][]=af_text('Whatever happens during the call, your team needs to know what happened next.','fj-summary');$sections[]=$s;
  $s=fr_sec('After the conversation','Give your team the details, not another task.','A useful conversation should leave your business with something it can act on. Review the customer request, the information collected, the outcome and the next step.',fr_widget('record',$r),['Explore conversation records'=>$b.'features/after-the-call/']);
  $s['elements'][]=af_text('One conversation is useful. A week of conversations can reveal much more.','fj-summary');$sections[]=$s;
@@ -53,11 +46,7 @@ function af_final_home($r) {
  $sections[]=fr_sec('Connect the conversation to your workflow','Make customer conversations useful beyond the call.','An appointment request belongs in the scheduling process. A quotation enquiry belongs with the sales team. A support request needs the right follow-up. Connect conversation information to the workflows your business relies on.',fr_widget('integrations',$r),['Discuss your business workflow'=>$b.'book-call/']);
  $sections[]=fr_sec('Different businesses. Different conversations.','See where Fern fits into your business.','Every business receives different calls. Explore the conversations that matter in your industry and see how Fern could help your team handle them.',fr_shortcode('[fern_ref_industries region="'.$r.'"]'),['Explore all industries'=>$b.'industry/']);
  $s=fr_sec('Experience it for yourself','Now imagine Fern answering your calls.',$eu?'You have explored how Fern handles customer conversations. Now speak to Fern yourself or configure a sample agent using your own business information.':"You've heard how Fern handles an example conversation. Now try speaking to Fern yourself, or configure a sample agent using the information your own business provides.");
- $s['elements'][]=af_container([
-  fr_sec('Listen to Fern','Listen to a conversation','Explore recorded customer conversations and follow the transcript.',null,['Listen to a conversation'=>$b.'try-fern/#listen-fern']),
-  fr_sec('Speak to Fern','Start a voice conversation','Ask a question, change your request and experience a live conversation.',null,['Start a voice conversation'=>$b.'try-fern/#speak-fern']),
-  fr_sec('Try your own business','Configure my agent','Set your greeting, business information and conversation rules, then test your sample agent.',null,['Configure my agent'=>$b.'try-fern/?workflow=custom#build-fern'])
- ],'fr-experience-grid');$sections[]=$s;
+ $s['elements'][]=fr_shortcode('[fern_experiences region="'.$r.'"]');$sections[]=$s;
  $sections[]=fr_sec('Plan around your call volume','Understand what your conversations could cost.','Estimate your expected call volume, explore available pricing options and understand the services your business may need.',fr_shortcode('[fern_prices region="'.$r.'"]'),['Explore pricing'=>$b.'pricing/']);
  $sections[]=fr_sec('Designed around business control','Your business decides how conversations are handled.','Set the information Fern can use, decide when your team should become involved and review the outcomes of customer conversations.',fr_shortcode('[fern_ref_trust]'),['Explore privacy and data handling'=>$b.'trust/']);
  $sections[]=fr_sec('Make an informed decision','Understand what AI voice agents mean for your business.','Explore practical guidance on handling business calls, preparing conversation instructions, involving your team and planning a voice-agent implementation.',fr_shortcode('[fern_ref_guides region="'.$r.'"]'),['Explore the guides'=>$b.'guides/']);

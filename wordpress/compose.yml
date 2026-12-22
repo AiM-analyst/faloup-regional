@@ -26,6 +26,8 @@ services:
       - ./theme:/var/www/html/wp-content/themes/answerfern
       - ./voice:/var/www/html/wp-content/plugins/answerfern-voice-experience
       - ./voice/tools/import-media.php:/voice-import.php:ro
+      - ./visual-layout.php:/visual-layout.php:ro
+      - ./visual-recovery.php:/visual-recovery.php:ro
       - ./layout-refinement.php:/layout-refinement.php:ro
       - ./layout-migration.php:/layout-migration.php:ro
       - ./seed.php:/seed.php:ro
@@ -46,6 +48,8 @@ services:
       - ./theme:/var/www/html/wp-content/themes/answerfern
       - ./voice:/var/www/html/wp-content/plugins/answerfern-voice-experience
       - ./voice/tools/import-media.php:/voice-import.php:ro
+      - ./visual-layout.php:/visual-layout.php:ro
+      - ./visual-recovery.php:/visual-recovery.php:ro
       - ./layout-refinement.php:/layout-refinement.php:ro
       - ./layout-migration.php:/layout-migration.php:ro
       - ./seed.php:/seed.php:ro

@@ -58,8 +58,9 @@ function af_block($b) {
 }
 require __DIR__.'/seed-journey.php';
 require_once __DIR__.'/layout-refinement.php';
+require_once __DIR__.'/visual-layout.php';
 function af_save($id, $elements) {
-    $elements=af_layout_group($elements);
+    $elements=af_visual_layout(af_layout_group($elements));
     foreach (['_elementor_element_cache','_elementor_page_assets','_elementor_css'] as $key) delete_post_meta($id,$key);
     update_post_meta($id, '_elementor_edit_mode', 'builder');
     update_post_meta($id, '_elementor_template_type', 'wp-page');

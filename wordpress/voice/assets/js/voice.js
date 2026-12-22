@@ -50,7 +50,7 @@ function initTrial(p){
  select.onchange=toggleBuilder;toggleBuilder();
  const saved=sessionStorage.getItem('answerfern-lab');
  if(saved&&p.dataset.workflow==='custom'){
-  try{const v=JSON.parse(saved);all(p,'[data-business]').forEach(el=>{if(v[el.dataset.business])el.value=v[el.dataset.business];});}catch{}
+  try{const v=JSON.parse(saved);all(p,'[data-business]').forEach(el=>{if(Object.hasOwn(v,el.dataset.business))el.value=v[el.dataset.business];});}catch{}
   sessionStorage.removeItem('answerfern-lab');
  }
  const configPreview=$(p,'[data-config-preview]');
@@ -142,6 +142,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  renderAudio();all(document,'[data-af-voice]').forEach(initTrial);
  all(document,'.afv-lab-link').forEach(link=>$(link,'a').addEventListener('click',()=>{
   const lab=link.closest('.fj-section')?.querySelector('.fr-lab');if(!lab)return;
-  sessionStorage.setItem('answerfern-lab',JSON.stringify({business_name:'Westbrook Customer Services',industry:'Customer support',business_description:'Fictional customer service collection desk.',conversation_purpose:'Answer collection desk questions.',handover_rules:'Refer exceptions to the customer service team.',opening_greeting:$(lab,'[data-greeting]').value,opening_hours:$(lab,'[data-hours]').value,approved_information:$(lab,'[data-hours]').value}));
+  sessionStorage.setItem('answerfern-lab',JSON.stringify({business_name:'Westbrook Customer Services',industry:'Customer support',business_description:'Customer service collection desk.',conversation_purpose:'Answer collection desk questions.',handover_rules:'Refer exceptions to the customer service team.',opening_greeting:$(lab,'[data-greeting]').value,opening_hours:$(lab,'[data-hours]').value,approved_information:$(lab,'[data-hours]').value}));
  }));
 });

@@ -36,8 +36,9 @@ add_filter('language_attributes', function ($attributes) {
     return preg_replace('/lang="[^"]+"/', 'lang="'.$language.'"', $attributes);
 });
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '3.2.0');
-    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '3.2.0', true);
+    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '3.3.0');
+    wp_enqueue_style('answerfern-recovery', get_stylesheet_directory_uri().'/recovery.css', ['answerfern'], '1.0.0');
+    wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '3.3.0', true);
 });
 add_action('wp_head', function () {
     echo '<link rel="icon" type="image/svg+xml" href="'.esc_url(get_stylesheet_directory_uri().'/fern-favicon.svg').'">';
