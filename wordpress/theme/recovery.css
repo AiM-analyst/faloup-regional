@@ -157,3 +157,7 @@ body :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid
 .fr-trust-grid p{font-size:16px;line-height:1.5;margin:0}
 @media(max-width:850px){.fr-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.fr-trust-grid{grid-template-columns:1fr}}
+@media(max-width:850px){
+ body .elementor .fr-hero>.e-con-inner>.fern-hero-copy{order:0}
+ body .elementor .fr-hero>.e-con-inner>.fr-widget{order:1}
+}
