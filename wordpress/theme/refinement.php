@@ -245,8 +245,8 @@ add_shortcode('fern_ref_guides',function($a){
  return $h.'</div>';
 });
 add_shortcode('fern_ref_trust',function(){
- $h='<div class="fr-sectors">';
- foreach(['Approved business information'=>'Define the information Fern can use when answering routine customer questions.','Human involvement'=>'Identify the requests that require a person, specialist advice or an additional decision.','Contact preferences'=>"Configure follow-up workflows around your customers' preferences and applicable calling requirements.",'Data handling'=>'Review the applicable recording, access, retention and processing arrangements for your deployment.'] as $t=>$p)$h.='<article><h3>'.esc_html($t).'</h3><p>'.esc_html($p).'</p></article>';
+ $h='<div class="fr-trust-grid">';
+ foreach(['Approved business information'=>'Define the information Fern can use when answering routine customer questions.','Human involvement'=>'Identify the requests that require a person, specialist advice or an additional decision.','Contact preferences'=>"Configure follow-up workflows around your customers' preferences and applicable calling requirements.",'Data handling'=>'Review the applicable recording, access, retention and processing arrangements for your deployment.'] as $t=>$p)$h.='<article>'.fern_ref_icon((['Approved business information'=>'note','Human involvement'=>'team','Contact preferences'=>'phone','Data handling'=>'check'][$t]??'check')).'<h3>'.esc_html($t).'</h3><p>'.esc_html($p).'</p></article>';
  return $h.'</div>';
 });
 add_shortcode('fern_approved_audio',function($a){

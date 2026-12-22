@@ -150,3 +150,10 @@ body :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid
 .fr-chart-legend span{display:inline-flex;align-items:center;gap:6px;font-size:14px}
 .fr-chart-legend i{width:12px;height:12px;border-radius:3px}
 .fr-usage-result{padding:14px;background:#e2f0e8;border-radius:10px;font-weight:700}
+.fr-trust-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.fr-trust-grid article{background:#fff;border:1px solid #abc9ba;border-radius:15px;padding:20px}
+.fr-trust-grid svg{width:26px;height:26px;color:#287257}
+.fr-trust-grid h3{font-size:20px;line-height:1.25;margin:10px 0}
+.fr-trust-grid p{font-size:16px;line-height:1.5;margin:0}
+@media(max-width:850px){.fr-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fr-trust-grid{grid-template-columns:1fr}}
