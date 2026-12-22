@@ -120,6 +120,12 @@ function renderRefState(panel, index=0, accepted=false) {
     add('p',done?'Fern: Your appointment is confirmed for Thursday at '+time+'.':'Customer: Maya · Appointment: '+s[3]+' · Status: '+s[4]);
     if(index===1 && !done){const b=add('button','Accept this time');b.type='button';b.dataset.accept='1';}
     if(done) add('p','Customer: Maya · Appointment: Thursday, '+time+' · Status: Confirmed');
+  } else if(panel.dataset.type==='handover') {
+    const flow=document.createElement('div');flow.className='fr-flow-steps fr-handover-flow';
+    const labels=['Customer request','Fern checks availability',['Human transfer','Callback','Conversation closure'][index]];
+    const values=['Speak to an engineer',state[1][0],state[2]];
+    labels.forEach((label,i)=>{const step=document.createElement('div'),h=document.createElement('strong'),p=document.createElement('span');h.textContent=label;p.textContent=values[i];step.append(h,p);flow.append(step);});
+    target.append(flow);add('h4',state[2]);add('p',state[1][1]);add('p',state[3]);
   } else {
     add('h4',state[2]); (Array.isArray(state[1])?state[1]:[state[1]]).forEach(t=>add('p',t));
     add('p',state[3]+(panel.dataset.type==='record'?' · '+state[4]:''));
@@ -132,7 +138,7 @@ function renderLanguage(panel,index=0){
   panel.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.state)===index)));
 }
 function renderEnquiries(panel,filter=0,selected=0){
-  const rows=JSON.parse(panel.dataset.rows), statuses=['','Enquiry qualified','Question resolved','Callback requested','Follow-up required','No further action'];
+  const rows=JSON.parse(panel.dataset.rows), statuses=['','Enquiry qualified','Callback requested','Follow-up required','No further action'];
   const visible=rows.map((r,i)=>[r,i]).filter(([r])=>!filter||r[2]===statuses[filter]);
   panel.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.filter)===filter)));
   panel.querySelector('.fr-count').textContent=visible.length+' enquiries';
