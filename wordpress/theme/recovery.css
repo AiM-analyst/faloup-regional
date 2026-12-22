@@ -161,3 +161,7 @@ body :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid
  body .elementor .fr-hero>.e-con-inner>.fern-hero-copy{order:0}
  body .elementor .fr-hero>.e-con-inner>.fr-widget{order:1}
 }
+.fr-industry-filters{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+.fr-industry-filters label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:700;color:#34545a}
+.fr-industry-filters input,.fr-industry-filters select{width:100%;height:44px;padding:8px 12px;font:inherit;font-weight:500;border:1px solid #82a89a;border-radius:9px;background:#fff;color:#09252e}
+@media(max-width:600px){.fr-industry-filters{grid-template-columns:1fr}}
