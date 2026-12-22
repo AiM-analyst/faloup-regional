@@ -200,7 +200,7 @@ function renderRefPrice(p){
  const note=document.createElement('small');note.textContent='Calls of 30 seconds or less are assumed to last 20 seconds. Each call is rounded separately to the configured '+interval+' second interval.';out.append(note);
 }
 document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.fr-pricing:has([data-cost])').forEach(renderRefPrice));
-document.addEventListener('input',e=>{const p=e.target.closest('.fr-pricing');if(p)renderRefPrice(p);});
+document.addEventListener('input',e=>{const p=e.target.closest('.fr-pricing[data-rates]');if(p)renderRefPrice(p);});
 document.addEventListener('input',e=>{if(e.target.matches('[data-industry-search],[data-industry-filter]'))filterIndustries(e.target.closest('.fr-sectors'));});
 document.addEventListener('change',e=>{if(e.target.matches('[data-industry-filter]'))filterIndustries(e.target.closest('.fr-sectors'));if(e.target.matches('[data-workflow]'))renderTry(e.target.closest('.fr-try'));});
 function filterIndustries(p){
