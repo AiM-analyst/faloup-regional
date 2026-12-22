@@ -4,15 +4,15 @@ function fern_journey_data($region) {
     $zone=$region==='eu'?'Brussels':'London';
     $place=$region==='eu'?'Brussels':'Bristol';
     return [
-      'appointment'=>['Maya needs to move an appointment',"Alder Dental is a fictional practice in $place. Its reception team sets the booking rules.",[
-        ['First choice works','Maya: Could I move my appointment to Thursday?', 'Fern: Thursday at 10:30 am is available. Would that work?','Maya accepts. Thursday at 10:30 am is confirmed in this example.'],
+      'appointment'=>['Maya needs to move an appointment',"Alder Dental is a practice in $place. Its reception team sets the booking rules.",[
+        ['First choice works','Maya: Could I move my appointment to Thursday?', 'Fern: Thursday at 10:30 am is available. Would that work?','Maya accepts. Thursday at 10:30 am is confirmed in the walkthrough.'],
         ['Time does not suit','Maya: Thursday morning does not work for me.','Fern: Would Friday at 2 pm suit you?','Maya selects Friday at 2 pm, subject to diary confirmation.'],
         ['Ask for a person','Maya: I would prefer to speak to reception.','Fern: Of course. I can check whether reception is available.','Continue to the human handover rules below.']]],
       'setup'=>['The practice controls the conversation','Explore the instructions behind Maya’s call.',[
         ['Script','Opening script','“Alder Dental, Fern speaking. How can I help?”','The practice approves the greeting and questions Fern can ask.'],
         ['Knowledge','Approved information','Reception opens Monday to Friday, 9 am to 5 pm. Saturday appointments require a receptionist.','Uncertain questions go to a person.'],
         ['Test','Test a boundary','Caller: Can you give me clinical advice?','Expected response: Offer to connect the caller to a qualified member of the practice.']]],
-      'outbound'=>['A new enquiry needs a follow-up','Fictional enquiries with permission to return the call.',[
+      'outbound'=>['A new enquiry needs a follow-up','Practice enquiries with permission to return the call.',[
         ['Interested','Enquiry 01 · Sam','Sam: Please ring me about a new patient appointment.','Reception reviews the request and confirms availability.'],
         ['Later please','Enquiry 02 · Alex','Alex: I am at work. Could you ring after 4 pm?','Record the requested callback window.'],
         ['No longer interested','Enquiry 03 · Jo','Jo: Please do not call me again.','Record the preference and stop further contact.']]],
@@ -29,7 +29,7 @@ function fern_journey_data($region) {
         ['French','Français','Caller: Puis-je parler à la réception ?','Fern: Je peux vérifier si la réception est disponible.'],
         ['German','Deutsch','Caller: Kann ich mit der Rezeption sprechen?','Fern: Ich kann prüfen, ob die Rezeption erreichbar ist.'],
         ['Dutch','Nederlands','Caller: Kan ik de receptie spreken?','Fern: Ik kan kijken of de receptie beschikbaar is.']]],
-      'integrations'=>['Where does the next step go?','Example connection patterns. Confirm supported providers and permissions before connecting a system.',[
+      'integrations'=>['Where does the next step go?','Connection patterns. Confirm supported providers and permissions before connecting a system.',[
         ['Calendar','Appointment diary','The agent checks approved availability through a configured calendar connection.','If unavailable, reception receives a request to confirm the time.'],
         ['CRM','Enquiry record','A new enquiry can be mapped to a configured customer record.','The team reviews contact details and the follow-up preference.'],
         ['Helpdesk','Support ticket','A support request can be mapped to a configured ticket workflow.','The team receives the issue and proposed next action.']]]
@@ -38,14 +38,14 @@ function fern_journey_data($region) {
 function fern_journey_panel($key,$region) {
     $d=fern_journey_data($region)[$key]??null;
     if (!$d) return '';
-    $out='<div class="fj-panel" data-choices="'.esc_attr(wp_json_encode($d[2])).'"><div class="fj-label">Fictional demonstration</div><h3>'.esc_html($d[0]).'</h3><p>'.esc_html($d[1]).'</p><div class="fj-options" role="group" aria-label="Choose an example">';
+    $out='<div class="fj-panel" data-choices="'.esc_attr(wp_json_encode($d[2])).'"><div class="fj-label">Conversation walkthrough</div><h3>'.esc_html($d[0]).'</h3><p>'.esc_html($d[1]).'</p><div class="fj-options" role="group" aria-label="Choose an outcome">';
     foreach ($d[2] as $i=>$c) $out.='<button type="button" data-choice="'.$i.'" aria-pressed="'.($i===0?'true':'false').'">'.esc_html($c[0]).'</button>';
     $c=$d[2][0];
     return $out.'</div><div class="fj-result" aria-live="polite"><h4>'.esc_html($c[1]).'</h4><p>'.esc_html($c[2]).'</p><p class="fj-outcome">'.esc_html($c[3]).'</p></div></div>';
 }
 function fern_journey_analytics() {
     $days=[['Monday',18,12,4,2],['Tuesday',24,15,6,3],['Wednesday',16,10,4,2],['Thursday',22,13,5,4],['Friday',20,11,6,3]];
-    $out='<div class="fj-panel fj-analytics" data-days="'.esc_attr(wp_json_encode($days)).'"><div class="fj-label">Fictional sample data · one working week</div><h3 class="fj-day-title">Monday: 18 calls</h3><p class="fj-day-desc" aria-live="polite">12 bookings, 4 callbacks and 2 other outcomes.</p><div class="fj-chart" role="group" aria-label="Select a day">';
+    $out='<div class="fj-panel fj-analytics" data-days="'.esc_attr(wp_json_encode($days)).'"><div class="fj-label">Practice data · one working week</div><h3 class="fj-day-title">Monday: 18 calls</h3><p class="fj-day-desc" aria-live="polite">12 bookings, 4 callbacks and 2 other outcomes.</p><div class="fj-chart" role="group" aria-label="Select a day">';
     foreach ($days as $i=>$d) $out.='<button type="button" data-day="'.$i.'" aria-pressed="'.($i===0?'true':'false').'" style="--bar:'.($d[1]*3).'px"><span>'.$d[1].'</span><i></i><small>'.esc_html(substr($d[0],0,3)).'</small></button>';
     return $out.'</div><div class="fj-metrics" aria-live="polite"><div><strong data-metric="2">12</strong><span>Bookings</span></div><div><strong data-metric="3">4</strong><span>Callbacks</span></div><div><strong data-metric="4">2</strong><span>Other</span></div></div></div>';
 }
@@ -101,7 +101,7 @@ add_shortcode('fern_industry',function($atts) {
       ['Routine request',$d[1],$d[2],'The team receives a summary for review.'],
       ['Needs a person','The caller asks for an exception.',$d[3],'If nobody is available, ask for a suitable callback time.']
     ];
-    $out='<div class="fj-panel" data-choices="'.esc_attr(wp_json_encode($choices)).'"><div class="fj-label">Fictional industry example</div><h3>'.esc_html($d[0]).'</h3><div class="fj-options" role="group" aria-label="Choose an outcome">';
+    $out='<div class="fj-panel" data-choices="'.esc_attr(wp_json_encode($choices)).'"><div class="fj-label">Industry walkthrough</div><h3>'.esc_html($d[0]).'</h3><div class="fj-options" role="group" aria-label="Choose an outcome">';
     foreach ($choices as $i=>$c) $out.='<button type="button" data-choice="'.$i.'" aria-pressed="'.($i===0?'true':'false').'">'.esc_html($c[0]).'</button>';
     return $out.'</div><div class="fj-result" aria-live="polite"><h4>'.esc_html($choices[0][1]).'</h4><p>'.esc_html($choices[0][2]).'</p><p class="fj-outcome">'.esc_html($choices[0][3]).'</p></div></div>';
 });
@@ -114,5 +114,5 @@ add_shortcode('fern_directory',function($atts) {
     return $html.'</div>';
 });
 add_shortcode('fern_script_lab',function() {
-    return '<div class="fj-panel fj-lab"><div class="fj-label">Local example editor</div><h3>Try your own greeting</h3><p>Change the sample instructions to preview a test response in this browser.</p><div class="fj-inputs"><label>Greeting <input data-lab="greeting" maxlength="180" value="Alder Dental, Fern speaking. How can I help?"></label><label>Approved hours <input data-lab="hours" maxlength="120" value="Monday to Friday, 9 am to 5 pm"></label></div><label>Test question <select data-lab="question"><option value="hours">When are you open?</option><option value="person">Can I speak to a person?</option><option value="other">Can you answer an unfamiliar question?</option></select></label><div class="fj-result" aria-live="polite"><h4>Test response</h4><p data-lab-result></p></div><small>This preview stays in your browser and does not call a live agent.</small></div>';
+    return '<div class="fj-panel fj-lab"><div class="fj-label">Conversation editor</div><h3>Try your own greeting</h3><p>Change the sample instructions to preview a test response in this browser.</p><div class="fj-inputs"><label>Greeting <input data-lab="greeting" maxlength="180" value="Alder Dental, Fern speaking. How can I help?"></label><label>Approved hours <input data-lab="hours" maxlength="120" value="Monday to Friday, 9 am to 5 pm"></label></div><label>Test question <select data-lab="question"><option value="hours">When are you open?</option><option value="person">Can I speak to a person?</option><option value="other">Can you answer an unfamiliar question?</option></select></label><div class="fj-result" aria-live="polite"><h4>Test response</h4><p data-lab-result></p></div><small>This preview stays in your browser and does not call a live agent.</small></div>';
 });

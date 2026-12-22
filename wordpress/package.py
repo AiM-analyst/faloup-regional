@@ -27,7 +27,7 @@ with ZipFile(theme_zip, "w", ZIP_DEFLATED) as archive:
 
 seed_zip = OUT / "answerfern-import.zip"
 with ZipFile(seed_zip, "w", ZIP_DEFLATED) as archive:
-    for name in ("seed.php", "seed-journey.php", "seed-refinement.php", "seed-voice.php", "seed-final.php", "FINAL-EXPERIENCE-REPORT.md", "content.json", "README.md", "REFINEMENT-REPORT.md"):
+    for name in ("seed.php", "seed-journey.php", "seed-refinement.php", "seed-voice.php", "seed-final.php", "layout-refinement.php", "layout-migration.php", "FINAL-EXPERIENCE-REPORT.md", "content.json", "README.md", "REFINEMENT-REPORT.md"):
         archive.write(ROOT / name, "answerfern-import/" + name)
     for path in sorted((ROOT / "legal-drafts").glob("*.md")):
         archive.write(path, "answerfern-import/legal-drafts/" + path.name)

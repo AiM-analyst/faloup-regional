@@ -21,3 +21,10 @@ The examples are fictional and the rates are illustrative. Confirm subscription 
 The legal pages show review status until approved notices replace them. Review the drafts in `legal-drafts/`. Confirm data processing, recording, retention, suppliers and applicable legal requirements. Configure the production calendar URLs and Cloudflare Turnstile keys under **Settings → Answer Fern booking**, test outgoing email and confirm the customer app at https://app.answerfern.com/. The booking request form stores requests in WordPress and sends an email notification. A request becomes a booking only after confirmation.
 
 Cloudflare Pages review previews are static, use noindex and disable form submission. A PHP and MariaDB WordPress host is needed for the editable production site. Configure HTTPS, backups, access controls and production domain routing before launch.
+
+### Layout update for an existing site
+
+After backing up the database, install the updated theme and voice plugin. Run
+`wp eval-file /path/to/answerfern-import/layout-migration.php` to reorganise existing
+Elementor sections while preserving their widgets. Clear the Elementor and page
+caches afterwards. Fresh installations receive the layout through the seed.

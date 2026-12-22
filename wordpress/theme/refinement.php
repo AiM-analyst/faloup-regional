@@ -22,7 +22,7 @@ function fern_region_copy($r) {
       'final_copy'=>$eu?'Bring a typical customer call to your demo. We will explore how Fern could handle the conversation, collect the relevant information and involve your team when needed.':"Bring a typical customer enquiry to your demo. We'll work through what Fern should say, what information it needs and when someone from your team should take over."
     ];
 }
-function fern_ref_note($text='Interactive example. No live call is placed.') { return '<small class="fr-note">'.esc_html($text).'</small>'; }
+function fern_ref_note($text='Interactive walkthrough.') { return ''; }
 function fern_ref_icon($name) {
     $p=[
       'phone'=>'<path d="M5 4h3l2 5-2 2a14 14 0 0 0 5 5l2-2 5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
@@ -54,7 +54,7 @@ function fern_ref_panel($type,$r) {
       $rows=[['James Wilson','Heating service','Ready to book','Check Thursday availability','Asked to arrange a heating service.'],['Emily Clarke','Installation quotation','Callback requested','After 16:00','Requested a quotation and a call after work.'],['Daniel Morgan','Maintenance enquiry','Not proceeding','Close enquiry','Decided not to proceed with maintenance.'],['Sarah Miller','Annual service','Callback requested','Tomorrow morning','Asked for a morning callback about the annual service.'],['Alex Martin','Property maintenance','Unanswered','Review retry rules','The call was unanswered. Review contact preferences before retrying.']];
       $html='<div class="fr-panel fr-enquiries" data-rows="'.esc_attr(wp_json_encode($rows)).'"><h3>'.($eu?'Westbrook Home Services, Rotterdam':'Westbrook Heating, Bristol').'</h3><div class="fj-options" role="group" aria-label="Filter enquiries">';
       foreach (['All enquiries','Ready to book — 1','Callbacks — 2','Not proceeding — 1','Unanswered — 1'] as $i=>$label) $html.='<button type="button" data-filter="'.$i.'" aria-pressed="'.($i===0?'true':'false').'">'.esc_html($label).'</button>';
-      return $html.'</div><p class="fr-count" aria-live="polite">5 enquiries</p><div class="fr-row-list"></div><div class="fr-row-detail" aria-live="polite"></div>'.fern_ref_note('Example call record.').'</div>';
+      return $html.'</div><p class="fr-count" aria-live="polite">5 enquiries</p><div class="fr-row-list"></div><div class="fr-row-detail" aria-live="polite"></div>'.fern_ref_note('Call record.').'</div>';
     }
     if ($type==='handover') {
       $states=[
@@ -71,7 +71,7 @@ function fern_ref_panel($type,$r) {
        ['Confirmed appointment',['Maya accepted Thursday at 10:30 and the diary confirmed the appointment.','Customer: Maya · Appointment: Thursday, 10:30 · Next action: Review the appointment record.'],'Dental appointment','Appointment confirmed','AF-105'],
        ['Qualified enquiry',['A buyer requested a quotation for 250 components.','Next action: Sales reviews specifications and delivery requirements.'],'Quotation enquiry','Enquiry captured','AF-106']
       ];
-      return fern_ref_choices('record',$states,'').fern_ref_note('Example call record.');
+      return fern_ref_choices('record',$states,'').fern_ref_note('Call record.');
     }
     if ($type==='analytics') return fern_ref_analytics();
     if ($type==='languages') {
@@ -89,7 +89,7 @@ function fern_ref_panel($type,$r) {
     return '';
 }
 function fern_ref_state_buttons($states) {
-    $html='<div class="fj-options" role="group" aria-label="Choose an example">';
+    $html='<div class="fj-options" role="group" aria-label="Choose an outcome">';
     foreach ($states as $i=>$s) $html.='<button type="button" data-state="'.$i.'" aria-pressed="'.($i===0?'true':'false').'">'.esc_html($s[0]).'</button>';
     return $html.'</div>';
 }
@@ -287,7 +287,7 @@ add_shortcode('fern_sector_example',function($a){
 });
 add_shortcode('fern_sector_record',function($a){
  $a=shortcode_atts(['slug'=>'','region'=>'uk'],$a);$d=fern_ref_sectors($a['region'])[$a['slug']]??null;if(!$d)return '';
- return '<div class="fr-panel"><h3>Example call record</h3><p>Request: '.esc_html($d[1]).'</p><p>Information: '.esc_html($d[4]).'</p><p>Next action: '.esc_html($d[5]).'</p>'.fern_ref_note('Example call record.').'</div>';
+ return '<div class="fr-panel"><h3>Call record</h3><p>Request: '.esc_html($d[1]).'</p><p>Information: '.esc_html($d[4]).'</p><p>Next action: '.esc_html($d[5]).'</p>'.fern_ref_note('Call record.').'</div>';
 });
 function fern_feature_scenarios(){
  return [

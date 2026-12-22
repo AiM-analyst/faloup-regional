@@ -12,23 +12,23 @@ function af_final_panel($type,$r) {
  }
  if($type==='outbound') {
   $rows=[['James Wilson','Heating service','Enquiry qualified','Check Thursday availability','Asked to arrange a heating service.'],['Emily Clarke','Installation quotation','Callback requested','After 16:00','Requested a quotation and a call after work.'],['Daniel Morgan','Maintenance enquiry','No further action','Close enquiry','Decided not to proceed with maintenance.'],['Sarah Miller','Annual service','Callback requested','Tomorrow morning','Asked for a morning callback about the annual service.'],['Alex Martin','Property maintenance','Follow-up required','Review contact preferences','The call was unanswered.']];
-  $h='<div class="fr-panel fr-enquiries" data-rows="'.esc_attr(wp_json_encode($rows)).'"><h3>Fictional customer enquiries</h3><div class="fj-options" role="group" aria-label="Filter enquiries">';
+  $h='<div class="fr-panel fr-enquiries" data-rows="'.esc_attr(wp_json_encode($rows)).'"><h3>Customer enquiries</h3><div class="fj-options" role="group" aria-label="Filter enquiries">';
   foreach(['All enquiries','Enquiry qualified','Question resolved','Callback requested','Follow-up required','No further action'] as $i=>$label)$h.='<button type="button" data-filter="'.$i.'" aria-pressed="'.($i===0?'true':'false').'">'.esc_html($label).'</button>';
   return $h.'</div><p class="fr-count" aria-live="polite">5 enquiries</p><div class="fr-row-list"></div><div class="fr-row-detail" aria-live="polite"></div></div>';
  }
  if($type==='handover') {
   $states=[
-   ['Someone is available',['Direct the conversation to the appropriate team member when a supported transfer is available.','Example outcome: transfer requested.'],'Transfer requested','Service engineers'],
-   ['The team is busy',["Offer a callback and collect the customer's preferred time.",$eu?'Example preference: after 16:00.':'Example preference: after 4 pm.'],'Callback requested','Service engineers'],
+   ['Someone is available',['Direct the conversation to the appropriate team member when a supported transfer is available.','Outcome: transfer requested.'],'Transfer requested','Service engineers'],
+   ['The team is busy',["Offer a callback and collect the customer's preferred time.",$eu?'Preference: after 16:00.':'Preference: after 4 pm.'],'Callback requested','Service engineers'],
    ['The customer declines',["Respect the customer's decision and close the conversation without arranging an unwanted callback.",'No callback arranged.'],'Conversation closed','No follow-up']
   ];
   return fern_ref_choices('handover',$states,'<div class="fr-dialog"><p><b>James</b> Could I speak to one of your engineers?</p></div>').fern_ref_note('Simulated handover. A real transfer requires a supported telephone connection.');
  }
  if($type==='record') {
   $fields=['Customer request'=>'Speak to an engineer about a boiler fault.','Information collected'=>'Customer name, service location and preferred callback time.','Conversation outcome'=>'Engineer unavailable. Callback requested.','Human involvement'=>'Service team required.','Next action'=>$eu?'Review the enquiry and arrange a callback after 16:00.':'Review the enquiry and arrange a callback after 4 pm.'];
-  $h='<div class="fr-panel"><h3>James’s example call record</h3><dl class="fr-record">';
+  $h='<div class="fr-panel"><h3>James’s call record</h3><dl class="fr-record">';
   foreach($fields as $k=>$v)$h.='<div><dt>'.esc_html($k).'</dt><dd>'.esc_html($v).'</dd></div>';
-  return $h.'</dl>'.fern_ref_note('Fictional example. The callback has not been completed.').'</div>';
+  return $h.'</dl>'.fern_ref_note('Callback requested. Completion is pending.').'</div>';
  }
  if($type==='integrations') {
   $states=[['Appointments and scheduling',['Customer conversation','Structured information','Business workflow: scheduling request for review.'],'Scheduling option'],['Sales and customer records',['Customer conversation','Structured information','Business workflow: sales enquiry for review.'],'Customer records option'],['Support and follow-up',['Customer conversation','Structured information','Business workflow: support follow-up for review.'],'Support option']];
@@ -47,4 +47,8 @@ add_shortcode('fern_language_stories',function($a){
   $h.='<a href="'.esc_url($b.'try-fern/?workflow=multilingual&language='.$code.'#speak-fern').'">Try a multilingual conversation</a></section>';
  }
  return $h.'</div>';
+});
+
+add_shortcode('fern_sales_image',function(){
+ return '<figure class="fr-workflow-image"><img loading="lazy" src="'.esc_url(get_stylesheet_directory_uri().'/industry-images/manufacturing-wholesale.webp').'" alt="A manufacturing team member examines a metal component"><figcaption>Manufacturing enquiry</figcaption></figure>';
 });

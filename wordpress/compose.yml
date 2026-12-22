@@ -26,6 +26,8 @@ services:
       - ./theme:/var/www/html/wp-content/themes/answerfern
       - ./voice:/var/www/html/wp-content/plugins/answerfern-voice-experience
       - ./voice/tools/import-media.php:/voice-import.php:ro
+      - ./layout-refinement.php:/layout-refinement.php:ro
+      - ./layout-migration.php:/layout-migration.php:ro
       - ./seed.php:/seed.php:ro
       - ./seed-journey.php:/seed-journey.php:ro
       - ./seed-refinement.php:/seed-refinement.php:ro
@@ -44,6 +46,8 @@ services:
       - ./theme:/var/www/html/wp-content/themes/answerfern
       - ./voice:/var/www/html/wp-content/plugins/answerfern-voice-experience
       - ./voice/tools/import-media.php:/voice-import.php:ro
+      - ./layout-refinement.php:/layout-refinement.php:ro
+      - ./layout-migration.php:/layout-migration.php:ro
       - ./seed.php:/seed.php:ro
       - ./seed-journey.php:/seed-journey.php:ro
       - ./seed-refinement.php:/seed-refinement.php:ro

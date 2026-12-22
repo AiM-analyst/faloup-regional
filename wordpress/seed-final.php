@@ -30,7 +30,8 @@ function af_final_home($r) {
  $s['elements'][]=af_text('Answering the question is only part of the job. The next step matters too.','fj-summary');$sections[]=$s;
  $s=fr_sec('From enquiry to opportunity','Keep the conversation moving after the first call.',
  $eu?'A customer requests a quotation. Another wants to discuss a new order. Fern can collect the information your team needs and identify the next action, helping enquiries progress without unnecessary repetition.':'A customer requests a quotation. Another wants to discuss a new order. Fern can collect the details your team needs and identify the next action, so enquiries do not have to start from the beginning again.',fr_widget('outbound',$r));
- $s['elements'][]=af_heading('Oliver needs a quotation for 250 mounting brackets.','h3');
+ $s['elements'][]=fr_shortcode('[fern_sales_image]');
+ $s['elements'][]=af_heading('A buyer requests a quote for 250 mounting brackets.','h3');
  $s['elements'][]=af_text('Listen to how Fern collects the quantity, specification, delivery requirements and preferred follow-up time.');
  $s['elements'][]=fr_shortcode('[answerfern_audio scenario="sales" region="'.$r.'"]');
  $s['elements'][]=af_container([af_button('Try a sales enquiry',$b.'try-fern/?workflow=sales#speak-fern')],'fj-links',false);
@@ -119,7 +120,7 @@ foreach(['uk','eu'] as $r){
    fr_sec('Fern’s response','Start with the routine request.',$routine),
    fr_sec('A change of request','What if the first option does not work?','Ask for an alternative or a person. Fern can follow the agreed rules and identify the next step.'),
    fr_sec('Human involvement','When should a person step in?',$exception),
-   fr_sec('After the call','What information remains?','Review the request, information collected and next action in this fictional record.',fr_shortcode('[fern_sector_record slug="'.$slug.'" region="'.$r.'"]')),
+   fr_sec('After the call','What information remains?','Review the request, information collected and next action in this call record.',fr_shortcode('[fern_sector_record slug="'.$slug.'" region="'.$r.'"]')),
    fr_sec('Business activity','What could your team measure?','Track the number of requests, resolved enquiries and callbacks that need follow-up.'),
    fr_sec('Try the workflow','Explore a relevant conversation.',$copy,null,['Try a conversation'=>$b.'try-fern/?workflow='.($slug==='manufacturing-wholesale'?'sales':($slug==='home-services'?'handover':'support')).'#speak-fern','Discuss your business'=>$b.'book-call/?industry='.$slug,'Explore all industries'=>$b.'industry/'])
   ];
@@ -145,7 +146,7 @@ foreach(['uk','eu'] as $r){
  ]),'Draft regional Answer Fern privacy information and voice processing disclosure.',50);
  $guides=[
  'prepare-for-an-ai-voice-agent'=>['Preparing for an AI voice agent','List common calls, approved answers and the decisions that need a person. Test one routine request and one exception before expanding.'],
- 'multilingual-conversations'=>['Planning multilingual conversations','Identify the languages customers request, check supported voices and test a change of language using fictional information.'],
+ 'multilingual-conversations'=>['Planning multilingual conversations','Identify the languages customers request, check supported voices and test a change of language using non-sensitive information.'],
  'run-a-business-pilot'=>['Running a business pilot','Choose a small workflow, agree success measures and review the sample call records with your team before extending it.']
  ];
  foreach($guides as $slug=>[$title,$copy])af_page($r.'/guides/'.$slug,$title,fr_detail_page($title,$copy,[

@@ -134,9 +134,9 @@ foreach(['uk','eu'] as $r){
  $base=home_url('/'.$r.'/');
  $nav=[af_logo($base)];
  $links=[];
- foreach(['Features'=>'features/','Industries'=>'industry/','Pricing'=>'pricing/','Guides'=>'guides/','Try Fern'=>'try-fern/','Company'=>'company/'] as $label=>$path)$links[]=af_button($label,$base.$path,'fern-nav-link');
+ foreach(['Home'=>'','Features'=>'features/','Industries'=>'industry/','Pricing'=>'pricing/','Guides'=>'guides/','Try Fern'=>'try-fern/','Company'=>'company/'] as $label=>$path)$links[]=af_button($label,$base.$path,'fern-nav-link');
  $links[]=af_button('Sign in',fern_app_url(),'fern-nav-link');
- $links[]=fr_shortcode('[fern_region_switch]','fr-region-widget');
+
  $nav[]=af_container($links,'fern-nav',false);
 
 
