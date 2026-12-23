@@ -10,6 +10,7 @@ THEME_ASSETS = (
     "answer-fern-hero.webp",
     "answer-fern-icon.png",
     "answer-fern-social.png",
+    "wholesale-brackets-CtgYspsb.webp",
     "booking-eu.mp3",
     "booking-uk.mp3",
     "dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
@@ -27,7 +28,7 @@ with ZipFile(theme_zip, "w", ZIP_DEFLATED) as archive:
 
 seed_zip = OUT / "answerfern-import.zip"
 with ZipFile(seed_zip, "w", ZIP_DEFLATED) as archive:
-    for name in ("seed.php", "seed-journey.php", "seed-refinement.php", "seed-voice.php", "seed-final.php", "layout-refinement.php", "layout-migration.php", "visual-layout.php", "visual-recovery.php", "FINAL-EXPERIENCE-REPORT.md", "content.json", "README.md", "REFINEMENT-REPORT.md"):
+    for name in ("seed.php", "seed-journey.php", "seed-refinement.php", "seed-voice.php", "seed-final.php", "layout-refinement.php", "layout-migration.php", "visual-layout.php", "visual-recovery.php", "visual-trust-layout.php", "remove-region-selector.php", "FINAL-EXPERIENCE-REPORT.md", "content.json", "README.md", "REFINEMENT-REPORT.md"):
         archive.write(ROOT / name, "answerfern-import/" + name)
     for path in sorted((ROOT / "legal-drafts").glob("*.md")):
         archive.write(path, "answerfern-import/legal-drafts/" + path.name)
@@ -51,3 +52,27 @@ with ZipFile(voice_zip, "w", ZIP_DEFLATED) as archive:
 print(voice_zip)
 print(theme_zip)
 print(seed_zip)
+
+bundle = OUT / "answerfern-wordpress.zip"
+with ZipFile(bundle, "w", ZIP_DEFLATED) as archive:
+    for package in (theme_zip, voice_zip, seed_zip):
+        archive.write(package, package.name)
+    archive.writestr("INSTALL.txt", """Answer Fern WordPress installation
+
+1. Back up your WordPress database and files.
+2. Install and activate Elementor.
+3. Upload answerfern-theme.zip under Appearance > Themes and activate it.
+4. Upload answerfern-voice.zip under Plugins > Add New and activate it.
+5. For a fresh site, extract answerfern-import.zip and run:
+   wp eval-file /absolute/path/to/answerfern-import/seed.php
+   Keep all extracted files together. Seeding can replace existing seeded layouts.
+6. For an existing site, back up first and review migrations before running them.
+   To remove the region selector from existing headers, run:
+   wp eval-file /absolute/path/to/answerfern-import/remove-region-selector.php
+7. Configure the voice Worker endpoint and production booking credentials on the host.
+   No API keys are included in these archives.
+8. Regenerate Elementor CSS and clear the host cache.
+
+The bundle contains WordPress upload ZIPs and a WP-CLI import bundle.
+""")
+print(bundle)

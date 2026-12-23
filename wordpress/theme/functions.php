@@ -36,12 +36,15 @@ add_filter('language_attributes', function ($attributes) {
     return preg_replace('/lang="[^"]+"/', 'lang="'.$language.'"', $attributes);
 });
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], '3.3.0');
+    wp_enqueue_style('answerfern', get_stylesheet_uri(), [], (string) filemtime(get_stylesheet_directory().'/style.css'));
     wp_enqueue_style('answerfern-recovery', get_stylesheet_directory_uri().'/recovery.css', ['answerfern'], '1.0.0');
     wp_enqueue_script('answerfern-interactions', get_stylesheet_directory_uri().'/site.js', [], '3.3.0', true);
 });
 add_action('wp_head', function () {
+    $brand = get_stylesheet_directory_uri().'/brand/';
+    echo '<link rel="icon" href="'.esc_url($brand.'favicon.ico').'" sizes="any">';
     echo '<link rel="icon" type="image/svg+xml" href="'.esc_url(get_stylesheet_directory_uri().'/fern-favicon.svg').'">';
+    echo '<link rel="apple-touch-icon" sizes="180x180" href="'.esc_url($brand.'answerfern-apple-touch-icon-180.png').'">';
 }, 1);
 add_filter('elementor/image_size/get_attachment_image_html', function ($html) {
     if (str_contains($html, 'answer-fern-hero.webp')) {

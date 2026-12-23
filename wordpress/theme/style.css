@@ -681,3 +681,11 @@ body .elementor .fr-layout-visual a[href*="workflow=multilingual"]:hover,
 body .elementor .fr-layout-visual a[href*="/privacy/"]:hover{background:#d6eddd}
 body .elementor .fr-layout-copy .fj-links:has(a[href*="workflow=multilingual"]):has(~ .fr-language-stories),
 body .elementor .fr-layout-section:has(.fr-language-stories) .fr-layout-copy .fj-links:has(a[href*="workflow=multilingual"]){display:none!important}
+
+/* Approved AnswerFern lockup for the shared header and footer. */
+.fern-wordmark{position:relative;display:inline-block;width:clamp(150px,14vw,205px);aspect-ratio:940/260;flex:none;vertical-align:middle;background:url("brand/answerfern-logo-dark.svg") center/contain no-repeat;font-size:0!important;line-height:0;letter-spacing:normal}
+.fern-wordmark .fern-mark,.fern-wordmark>span{display:none!important}
+.fern-wordmark:hover{opacity:.88}
+.fern-wordmark:focus-visible{outline:2px solid #63dfa0;outline-offset:5px}
+body .elementor .fern-footer .fern-wordmark,body .elementor .fr-footer .fern-wordmark{width:clamp(175px,17vw,245px)}
+@media(max-width:767px){.fern-wordmark{width:150px}}
